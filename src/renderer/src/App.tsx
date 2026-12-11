@@ -22,7 +22,8 @@ import { DashboardPage } from './pages/dashboard/DashboardPage'
 import { TaxPage } from './pages/tax/TaxPage'
 import { SettingsPage } from './pages/settings/SettingsPage'
 import { AuditPage } from './pages/audit/AuditPage'
-// ROUTE-IMPORTS
+import { ReportsPage } from './pages/reports/ReportsPage'
+import { PrintPage } from './report/PrintPage'
 
 dayjs.locale('en-gb')
 
@@ -35,7 +36,7 @@ function SignedInApp(): JSX.Element {
   return (
     <SettingsProvider>
       <Routes>
-        {/* PRINT-ROUTES */}
+        <Route path="/print/:kind" element={<PrintPage />} />
         <Route
           path="*"
           element={
@@ -55,7 +56,7 @@ function SignedInApp(): JSX.Element {
                 <Route path="/tax" element={<OwnerRoute><TaxPage /></OwnerRoute>} />
                 <Route path="/settings" element={<OwnerRoute><SettingsPage /></OwnerRoute>} />
                 <Route path="/audit" element={<OwnerRoute><AuditPage /></OwnerRoute>} />
-                {/* APP-ROUTES */}
+                <Route path="/reports" element={<OwnerRoute><ReportsPage /></OwnerRoute>} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </AppLayout>
@@ -97,4 +98,3 @@ export default function App(): JSX.Element {
   )
 }
 
-export { OwnerRoute }

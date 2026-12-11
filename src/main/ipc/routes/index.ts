@@ -18,6 +18,7 @@ import {
   suppliersRoutes,
   taxRoutes
 } from './business'
+import { reportsRoutes } from './reports'
 
 export function registerAllRoutes(): void {
   registerModule('auth', authRoutes)
@@ -35,4 +36,5 @@ export function registerAllRoutes(): void {
   registerModule('expenses', expensesRoutes)
   registerModule('tax', taxRoutes)
   registerModule('dashboard', dashboardRoutes)
+  registerModule('reports', reportsRoutes)
 }

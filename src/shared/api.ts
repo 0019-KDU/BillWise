@@ -139,6 +139,8 @@ export interface ReportsApi {
     report: ReportKind
     params: Record<string, string>
   }): Promise<{ saved: boolean; path?: string }>
+  /** Open a PDF that was exported in this session. */
+  openExported(input: { path: string }): Promise<void>
 }
 
 export interface BackupStatus {
