@@ -14,6 +14,10 @@ import { BillsPage } from './pages/bills/BillsPage'
 import { BillDetailPage } from './pages/bills/BillDetailPage'
 import { NextBillsPage } from './pages/bills/NextBillsPage'
 import { PaymentsPage } from './pages/payments/PaymentsPage'
+import { ChequesPage } from './pages/cheques/ChequesPage'
+import { EndOfDayPage } from './pages/sales/EndOfDayPage'
+import { SalesHistoryPage } from './pages/sales/SalesHistoryPage'
+import { ExpensesPage } from './pages/expenses/ExpensesPage'
 // ROUTE-IMPORTS
 
 dayjs.locale('en-gb')
@@ -39,6 +43,10 @@ function SignedInApp(): JSX.Element {
                 <Route path="/bills/next" element={<NextBillsPage />} />
                 <Route path="/bills/:id" element={<BillDetailPage />} />
                 <Route path="/payments" element={<PaymentsPage />} />
+                <Route path="/cheques" element={<ChequesPage />} />
+                <Route path="/sales" element={<SalesHistoryPage />} />
+                <Route path="/sales/day" element={<EndOfDayPage />} />
+                <Route path="/expenses" element={<ExpensesPage />} />
                 {/* APP-ROUTES */}
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
