@@ -320,3 +320,13 @@ export type ExpenseListInput = z.input<typeof expenseListInput>
 export type DateRangeInput = z.input<typeof dateRange>
 export type SupplierStatementInput = z.input<typeof supplierStatementInput>
 export type AuditListInput = z.input<typeof auditListInput>
+
+/** Parsed (output) shapes, as the main process receives them after validation. */
+export type SupplierData = z.output<typeof supplierInput>
+export type BillData = z.output<typeof billInput>
+export type BillListData = z.output<typeof billListInput>
+export type PaymentData = z.output<typeof paymentInput>
+export type ChequeData = z.output<typeof chequeInput>
+export type ChequeStatusData = z.output<typeof chequeStatusInput>
+export type DailySaleData = z.output<typeof dailySaleInput>
+export type ExpenseData = z.output<typeof expenseInput>

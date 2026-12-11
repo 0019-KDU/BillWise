@@ -8,6 +8,16 @@ import {
   systemRoutes,
   usersRoutes
 } from './core'
+import {
+  billsRoutes,
+  chequesRoutes,
+  dashboardRoutes,
+  expensesRoutes,
+  paymentsRoutes,
+  salesRoutes,
+  suppliersRoutes,
+  taxRoutes
+} from './business'
 
 export function registerAllRoutes(): void {
   registerModule('auth', authRoutes)
@@ -17,4 +27,12 @@ export function registerAllRoutes(): void {
   registerModule('audit', auditRoutes)
   registerModule('files', filesRoutes)
   registerModule('system', systemRoutes)
+  registerModule('suppliers', suppliersRoutes)
+  registerModule('bills', billsRoutes)
+  registerModule('payments', paymentsRoutes)
+  registerModule('cheques', chequesRoutes)
+  registerModule('sales', salesRoutes)
+  registerModule('expenses', expensesRoutes)
+  registerModule('tax', taxRoutes)
+  registerModule('dashboard', dashboardRoutes)
 }

@@ -80,8 +80,3 @@ export async function dispatch(method: string, raw: unknown, sender: WebContents
   }
   return def.run(raw, { user, sender })
 }
-
-/** Throw unless the user is the owner. For checks that depend on the record, not just the route. */
-export function requireOwner(user: SessionUser, message?: string): void {
-  if (user.role !== 'owner') throw forbidden(message)
-}

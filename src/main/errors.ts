@@ -1,5 +1,6 @@
 import { ZodError } from 'zod'
 import type { ErrorCode, IpcError } from '../shared/ipc'
+import type { SessionUser } from '../shared/types'
 
 /** An error that is safe to show to the user. */
 export class AppError extends Error {
@@ -20,6 +21,11 @@ export const rule = (message: string, field?: string): AppError =>
   new AppError('BUSINESS_RULE', message, field)
 export const conflict = (message: string, field?: string): AppError =>
   new AppError('CONFLICT', message, field)
+
+/** Throw unless the user is the owner. For checks that depend on the record, not just the route. */
+export function requireOwner(user: SessionUser, message?: string): void {
+  if (user.role !== 'owner') throw forbidden(message)
+}
 
 const UNIQUE_MESSAGES: Array<[RegExp, string, string?]> = [
   [/ux_bills_supplier_invoice|bills\.supplier_id/, 'This supplier already has a bill with this invoice number.', 'invoiceNo'],
