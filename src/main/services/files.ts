@@ -21,7 +21,10 @@ const picked = new Map<string, { path: string; at: number }>()
 
 export type AttachmentFolder = 'bills' | 'receipts' | 'logo'
 
-export async function pickFile(sender: WebContents, kind: 'document' | 'image'): Promise<PickedFile | null> {
+export async function pickFile(
+  sender: WebContents,
+  kind: 'document' | 'image'
+): Promise<PickedFile | null> {
   const win = BrowserWindow.fromWebContents(sender) ?? undefined
   const extensions = kind === 'image' ? IMAGE_EXT : DOCUMENT_EXT
   const options: Electron.OpenDialogOptions = {
@@ -29,12 +32,16 @@ export async function pickFile(sender: WebContents, kind: 'document' | 'image'):
     properties: ['openFile'],
     filters: [{ name: kind === 'image' ? 'Images' : 'Photos and PDFs', extensions }]
   }
-  const result = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options)
+  const result = win
+    ? await dialog.showOpenDialog(win, options)
+    : await dialog.showOpenDialog(options)
   if (result.canceled || !result.filePaths[0]) return null
   const path = result.filePaths[0]
   const ext = extname(path).slice(1).toLowerCase()
-  if (!extensions.includes(ext)) throw new AppError('VALIDATION', 'This file type is not supported.')
-  if (statSync(path).size > MAX_BYTES) throw new AppError('VALIDATION', 'The file is larger than 20 MB.')
+  if (!extensions.includes(ext))
+    throw new AppError('VALIDATION', 'This file type is not supported.')
+  if (statSync(path).size > MAX_BYTES)
+    throw new AppError('VALIDATION', 'The file is larger than 20 MB.')
   const token = randomUUID()
   picked.set(token, { path, at: Date.now() })
   for (const [t, v] of picked) if (Date.now() - v.at > TOKEN_TTL_MS) picked.delete(t)
@@ -48,7 +55,8 @@ export function dataFolder(): string {
 /** Copy a picked file into the data folder; returns the stored relative path. */
 export function storePickedFile(token: string, folder: AttachmentFolder): string {
   const entry = picked.get(token)
-  if (!entry) throw new AppError('VALIDATION', 'The chosen file has expired. Please choose it again.')
+  if (!entry)
+    throw new AppError('VALIDATION', 'The chosen file has expired. Please choose it again.')
   picked.delete(token)
   const dir = join(dataFolder(), 'attachments', folder)
   mkdirSync(dir, { recursive: true })
@@ -61,7 +69,8 @@ export function storePickedFile(token: string, folder: AttachmentFolder): string
 function resolveStored(relPath: string): string {
   const full = normalize(join(dataFolder(), relPath))
   const rel = relative(dataFolder(), full)
-  if (rel.startsWith('..') || rel.includes(`..${sep}`)) throw new AppError('FORBIDDEN', 'Invalid file path.')
+  if (rel.startsWith('..') || rel.includes(`..${sep}`))
+    throw new AppError('FORBIDDEN', 'Invalid file path.')
   return full
 }
 

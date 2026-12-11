@@ -8,16 +8,25 @@ import type { ProfitAndLoss } from '../../shared/types'
  */
 
 export const salesTotal = (from: string, to: string): number =>
-  scalar('SELECT COALESCE(SUM(total), 0) FROM daily_sales WHERE sale_date BETWEEN @from AND @to', { from, to })
-
-export const salesTax = (from: string, to: string): number =>
-  scalar('SELECT COALESCE(SUM(tax_amount), 0) FROM daily_sales WHERE sale_date BETWEEN @from AND @to', {
+  scalar('SELECT COALESCE(SUM(total), 0) FROM daily_sales WHERE sale_date BETWEEN @from AND @to', {
     from,
     to
   })
 
+export const salesTax = (from: string, to: string): number =>
+  scalar(
+    'SELECT COALESCE(SUM(tax_amount), 0) FROM daily_sales WHERE sale_date BETWEEN @from AND @to',
+    {
+      from,
+      to
+    }
+  )
+
 export const expensesTotal = (from: string, to: string): number =>
-  scalar('SELECT COALESCE(SUM(amount), 0) FROM expenses WHERE expense_date BETWEEN @from AND @to', { from, to })
+  scalar('SELECT COALESCE(SUM(amount), 0) FROM expenses WHERE expense_date BETWEEN @from AND @to', {
+    from,
+    to
+  })
 
 export const billsReceivedTotal = (from: string, to: string): number =>
   scalar(
@@ -67,7 +76,11 @@ export function profitAndLoss(from: string, to: string): ProfitAndLoss {
 }
 
 /** Daily sales totals for a range, with missing days filled as zero. */
-export function dailySalesSeries(from: string, to: string, days: string[]): Array<{ date: string; total: number }> {
+export function dailySalesSeries(
+  from: string,
+  to: string,
+  days: string[]
+): Array<{ date: string; total: number }> {
   const rows = all<{ date: string; total: number }>(
     'SELECT sale_date AS date, total FROM daily_sales WHERE sale_date BETWEEN @from AND @to',
     { from, to }

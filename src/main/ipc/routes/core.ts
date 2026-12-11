@@ -35,7 +35,9 @@ export const usersRoutes: RouteMap<UsersApi> = {
 
 export const settingsRoutes: RouteMap<SettingsApi> = {
   get: action('user', () => settings.getSettings()),
-  update: route('owner', S.settingsInput, (input, ctx) => settings.updateSettings(input, ctx.user.id)),
+  update: route('owner', S.settingsInput, (input, ctx) =>
+    settings.updateSettings(input, ctx.user.id)
+  ),
   setLogo: route('owner', z.object({ token: z.string().max(100).nullable() }), (input, ctx) => {
     const before = settings.getSettings().logoPath
     const logoPath = input.token ? storePickedFile(input.token, 'logo') : null
@@ -45,15 +47,21 @@ export const settingsRoutes: RouteMap<SettingsApi> = {
   }),
   logoDataUrl: action('user', () => settings.logoDataUrl()),
   taxRates: action('user', () => settings.listTaxRates()),
-  saveTaxRate: route('owner', S.taxRateInput, (input, ctx) => settings.saveTaxRate(input, ctx.user.id)),
-  deleteTaxRate: route('owner', S.idInput, (input, ctx) => settings.deleteTaxRate(input.id, ctx.user.id)),
+  saveTaxRate: route('owner', S.taxRateInput, (input, ctx) =>
+    settings.saveTaxRate(input, ctx.user.id)
+  ),
+  deleteTaxRate: route('owner', S.idInput, (input, ctx) =>
+    settings.deleteTaxRate(input.id, ctx.user.id)
+  ),
   rateOn: route('user', S.dateInput, (input) => settings.taxRateOn(input.date)),
   categories: route(
     'user',
     z.object({ includeInactive: z.boolean().optional() }).optional(),
     (input) => settings.listCategories(input?.includeInactive)
   ),
-  saveCategory: route('owner', S.categoryInput, (input, ctx) => settings.saveCategory(input, ctx.user.id))
+  saveCategory: route('owner', S.categoryInput, (input, ctx) =>
+    settings.saveCategory(input, ctx.user.id)
+  )
 }
 
 export const backupRoutes: RouteMap<BackupApi> = {

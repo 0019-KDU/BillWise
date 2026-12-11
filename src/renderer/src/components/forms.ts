@@ -21,7 +21,12 @@ function setZodErrors(form: FormInstance, error: ZodError): void {
 }
 
 /** Run the shared Zod schema on the client first, so users see the same rules before saving. */
-export function checkWith(schema: ZodTypeAny, payload: unknown, form: FormInstance, message: MessageInstance): boolean {
+export function checkWith(
+  schema: ZodTypeAny,
+  payload: unknown,
+  form: FormInstance,
+  message: MessageInstance
+): boolean {
   const result = schema.safeParse(payload)
   if (result.success) return true
   setZodErrors(form, result.error)

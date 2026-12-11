@@ -47,11 +47,17 @@ export function ChequeStatusModal({ cheque, status, onClose, onSaved }: Props): 
   }
 
   const reversesPayment =
-    cheque?.direction === 'issued' && cheque.paymentId && (status === 'bounced' || status === 'cancelled')
+    cheque?.direction === 'issued' &&
+    cheque.paymentId &&
+    (status === 'bounced' || status === 'cancelled')
 
   return (
     <Modal
-      title={status ? `Mark cheque ${cheque?.chequeNo} as ${CHEQUE_STATUS_LABELS[status].toLowerCase()}` : ''}
+      title={
+        status
+          ? `Mark cheque ${cheque?.chequeNo} as ${CHEQUE_STATUS_LABELS[status].toLowerCase()}`
+          : ''
+      }
       open={open}
       onOk={submit}
       onCancel={onClose}
@@ -77,7 +83,11 @@ export function ChequeStatusModal({ cheque, status, onClose, onSaved }: Props): 
           <DateInput />
         </Form.Item>
         {status === 'bounced' && (
-          <Form.Item name="reason" label="Why did it bounce?" rules={[{ required: true, message: 'Give the reason' }]}>
+          <Form.Item
+            name="reason"
+            label="Why did it bounce?"
+            rules={[{ required: true, message: 'Give the reason' }]}
+          >
             <Input.TextArea rows={2} placeholder="e.g. Insufficient funds" />
           </Form.Item>
         )}

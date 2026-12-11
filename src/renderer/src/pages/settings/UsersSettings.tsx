@@ -23,7 +23,12 @@ export function UsersSettings(): JSX.Element {
   const [resetting, setResetting] = useState<User | null>(null)
   const { data, loading, reload } = useQuery(() => api.users.list(), [])
 
-  const update = async (input: { id: number; role?: 'owner' | 'staff'; isActive?: boolean; pin?: string }): Promise<boolean> => {
+  const update = async (input: {
+    id: number
+    role?: 'owner' | 'staff'
+    isActive?: boolean
+    pin?: string
+  }): Promise<boolean> => {
     try {
       await api.users.update(input)
       void reload()
@@ -96,7 +101,13 @@ export function UsersSettings(): JSX.Element {
           {
             title: 'Active',
             dataIndex: 'isActive',
-            render: (v, u) => <Switch size="small" checked={v} onChange={(isActive) => update({ id: u.id, isActive })} />
+            render: (v, u) => (
+              <Switch
+                size="small"
+                checked={v}
+                onChange={(isActive) => update({ id: u.id, isActive })}
+              />
+            )
           },
           { title: 'Added', dataIndex: 'createdAt', render: (v) => dayjs(v).format('DD/MM/YYYY') },
           {
@@ -116,7 +127,14 @@ export function UsersSettings(): JSX.Element {
           }
         ]}
       />
-      <Modal title="Add user" open={adding} onOk={create} onCancel={() => setAdding(false)} okText="Add user" destroyOnHidden>
+      <Modal
+        title="Add user"
+        open={adding}
+        onOk={create}
+        onCancel={() => setAdding(false)}
+        okText="Add user"
+        destroyOnHidden
+      >
         <Form form={form} layout="vertical">
           <Form.Item name="username" label="Username" rules={[{ required: true }]}>
             <Input autoFocus />

@@ -1,5 +1,16 @@
 import { CloudUploadOutlined, FolderOpenOutlined, HistoryOutlined } from '@ant-design/icons'
-import { Alert, App, Button, Card, Descriptions, Modal, Space, Switch, Table, Typography } from 'antd'
+import {
+  Alert,
+  App,
+  Button,
+  Card,
+  Descriptions,
+  Modal,
+  Space,
+  Switch,
+  Table,
+  Typography
+} from 'antd'
 import dayjs from 'dayjs'
 import { useState } from 'react'
 import { api, errorMessage } from '../../api'
@@ -53,7 +64,10 @@ export function BackupSettings(): JSX.Element {
         run(async () => {
           const res = await api.backup.restore()
           if (res.restored) {
-            Modal.info({ title: 'Restored', content: 'BillWise is restarting with the restored data.' })
+            Modal.info({
+              title: 'Restored',
+              content: 'BillWise is restarting with the restored data.'
+            })
           }
         })
     })
@@ -121,7 +135,11 @@ export function BackupSettings(): JSX.Element {
           pagination={{ pageSize: 10, hideOnSinglePage: true }}
           columns={[
             { title: 'File', dataIndex: 'fileName' },
-            { title: 'Saved', dataIndex: 'modifiedAt', render: (v) => dayjs(v).format('DD/MM/YYYY HH:mm') },
+            {
+              title: 'Saved',
+              dataIndex: 'modifiedAt',
+              render: (v) => dayjs(v).format('DD/MM/YYYY HH:mm')
+            },
             { title: 'Size', dataIndex: 'size', align: 'right', render: size }
           ]}
         />

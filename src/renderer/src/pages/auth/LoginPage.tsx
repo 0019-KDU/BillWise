@@ -26,9 +26,15 @@ export function LoginPage(): JSX.Element {
         <Typography.Title level={3} style={{ marginTop: 0, marginBottom: 4 }}>
           BillWise
         </Typography.Title>
-        <Typography.Paragraph type="secondary">{status?.shopName || 'Sign in to continue'}</Typography.Paragraph>
+        <Typography.Paragraph type="secondary">
+          {status?.shopName || 'Sign in to continue'}
+        </Typography.Paragraph>
         <Form layout="vertical" onFinish={submit} autoComplete="off">
-          <Form.Item name="username" label="Username" rules={[{ required: true, message: 'Enter your username' }]}>
+          <Form.Item
+            name="username"
+            label="Username"
+            rules={[{ required: true, message: 'Enter your username' }]}
+          >
             <Input prefix={<UserOutlined />} autoFocus />
           </Form.Item>
           <Form.Item name="pin" label="PIN" rules={[{ required: true, message: 'Enter your PIN' }]}>

@@ -1,10 +1,4 @@
-import type {
-  BillStatus,
-  ChequeDirection,
-  ChequeStatus,
-  PaymentMethod,
-  Role
-} from './constants'
+import type { BillStatus, ChequeDirection, ChequeStatus, PaymentMethod, Role } from './constants'
 import type { Cents } from './money'
 
 /** Fields every stored record carries. */
@@ -206,7 +200,12 @@ export interface TaxSummary {
   inputTax: Cents
   outputTax: Cents
   payable: Cents
-  bills: Array<Pick<Bill, 'id' | 'invoiceNo' | 'supplierName' | 'invoiceDate' | 'subtotal' | 'taxAmount' | 'total'>>
+  bills: Array<
+    Pick<
+      Bill,
+      'id' | 'invoiceNo' | 'supplierName' | 'invoiceDate' | 'subtotal' | 'taxAmount' | 'total'
+    >
+  >
   sales: Array<Pick<DailySale, 'id' | 'saleDate' | 'total' | 'taxAmount'>>
   rates: TaxRate[]
 }

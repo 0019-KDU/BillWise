@@ -44,7 +44,10 @@ export function NextBillsPage(): JSX.Element {
               render: (v, b) => (
                 <span>
                   {formatDate(v)}{' '}
-                  <Typography.Text type={b.isOverdue ? 'danger' : 'secondary'} style={{ fontSize: 12 }}>
+                  <Typography.Text
+                    type={b.isOverdue ? 'danger' : 'secondary'}
+                    style={{ fontSize: 12 }}
+                  >
                     {dueText(b)}
                   </Typography.Text>
                 </span>
@@ -54,10 +57,17 @@ export function NextBillsPage(): JSX.Element {
             {
               title: 'Invoice',
               dataIndex: 'invoiceNo',
-              render: (v, b) => <Typography.Link onClick={() => navigate(`/bills/${b.id}`)}>{v}</Typography.Link>
+              render: (v, b) => (
+                <Typography.Link onClick={() => navigate(`/bills/${b.id}`)}>{v}</Typography.Link>
+              )
             },
             { title: 'Status', dataIndex: 'status', render: (s) => <BillStatusTag status={s} /> },
-            { title: 'Balance', dataIndex: 'balance', align: 'right', render: (v) => <Money value={v} /> },
+            {
+              title: 'Balance',
+              dataIndex: 'balance',
+              align: 'right',
+              render: (v) => <Money value={v} />
+            },
             {
               title: 'Running total',
               dataIndex: 'runningTotal',

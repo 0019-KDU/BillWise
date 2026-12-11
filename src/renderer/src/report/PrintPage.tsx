@@ -3,28 +3,49 @@ import { useParams, useSearchParams } from 'react-router-dom'
 import { api, errorMessage } from '../api'
 import { useSettings } from '../context/SettingsContext'
 import { MonthlyReportView } from './MonthlyReportView'
-import { ChequeRegisterView, OutstandingView, ProfitLossView, SupplierStatementView } from './OtherReportViews'
+import {
+  ChequeRegisterView,
+  OutstandingView,
+  ProfitLossView,
+  SupplierStatementView
+} from './OtherReportViews'
 import { shopFrom } from './ReportParts'
 import type { ReportKind } from '@shared/api'
 import type { AppSettings } from '@shared/types'
 
-async function loadReport(kind: ReportKind, p: URLSearchParams, settings: AppSettings): Promise<ReactNode> {
+async function loadReport(
+  kind: ReportKind,
+  p: URLSearchParams,
+  settings: AppSettings
+): Promise<ReactNode> {
   const from = p.get('from') ?? ''
   const to = p.get('to') ?? ''
-  if (kind === 'monthly') return <MonthlyReportView data={await api.reports.monthly({ month: p.get('month') ?? '' })} />
+  if (kind === 'monthly')
+    return <MonthlyReportView data={await api.reports.monthly({ month: p.get('month') ?? '' })} />
   const shop = shopFrom(settings, await api.settings.logoDataUrl())
   switch (kind) {
     case 'supplier-statement':
       return (
         <SupplierStatementView
           shop={shop}
-          data={await api.reports.supplierStatement({ supplierId: Number(p.get('supplierId')), from, to })}
+          data={await api.reports.supplierStatement({
+            supplierId: Number(p.get('supplierId')),
+            from,
+            to
+          })}
         />
       )
     case 'outstanding':
       return <OutstandingView shop={shop} bills={await api.reports.outstanding()} />
     case 'cheque-register':
-      return <ChequeRegisterView shop={shop} from={from} to={to} cheques={await api.reports.chequeRegister({ from, to })} />
+      return (
+        <ChequeRegisterView
+          shop={shop}
+          from={from}
+          to={to}
+          cheques={await api.reports.chequeRegister({ from, to })}
+        />
+      )
     case 'profit-loss':
       return <ProfitLossView shop={shop} data={await api.reports.profitAndLoss({ from, to })} />
     default:
@@ -57,7 +78,9 @@ export function PrintPage(): JSX.Element {
   useEffect(() => {
     if (!content) return
     // Wait two frames so layout and images are done before printing.
-    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => window.billwise.printReady(true), 100)))
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => setTimeout(() => window.billwise.printReady(true), 100))
+    )
   }, [content])
 
   return <div style={{ background: '#fff' }}>{content}</div>

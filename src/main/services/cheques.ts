@@ -60,9 +60,13 @@ export function saveCheque(input: ChequeData, userId: number): Cheque {
     if (input.id) {
       const before = getCheque(input.id)
       if (before.status !== 'pending') throw rule('Only a pending cheque can be edited.')
-      if (before.direction !== input.direction) throw rule('A cheque cannot change between received and issued.')
+      if (before.direction !== input.direction)
+        throw rule('A cheque cannot change between received and issued.')
       if (before.paymentId && before.amount !== input.amount) {
-        throw rule('This cheque is linked to a bill payment, so its amount cannot change.', 'amount')
+        throw rule(
+          'This cheque is linked to a bill payment, so its amount cannot change.',
+          'amount'
+        )
       }
       run(
         `UPDATE cheques SET party_name = @partyName, supplier_id = @supplierId, cheque_no = @chequeNo,
@@ -122,9 +126,12 @@ export function setChequeStatus(input: ChequeStatusData, userId: number): Cheque
       before.paymentId &&
       (input.status === 'bounced' || input.status === 'cancelled')
     ) {
-      const payment = get<{ isReversed: number }>('SELECT is_reversed AS isReversed FROM payments WHERE id = @id', {
-        id: before.paymentId
-      })
+      const payment = get<{ isReversed: number }>(
+        'SELECT is_reversed AS isReversed FROM payments WHERE id = @id',
+        {
+          id: before.paymentId
+        }
+      )
       if (payment && !payment.isReversed) {
         const why =
           input.status === 'bounced'
@@ -135,11 +142,18 @@ export function setChequeStatus(input: ChequeStatusData, userId: number): Cheque
     }
 
     const after = getCheque(input.id)
-    audit(userId, 'status', 'cheques', input.id, { status: before.status }, {
-      status: after.status,
-      date: input.date,
-      reason: input.reason ?? undefined
-    })
+    audit(
+      userId,
+      'status',
+      'cheques',
+      input.id,
+      { status: before.status },
+      {
+        status: after.status,
+        date: input.date,
+        reason: input.reason ?? undefined
+      }
+    )
     return after
   })
 }
@@ -150,6 +164,8 @@ export function pendingChequeTotals(): { received: number; issued: number } {
     received: scalar(
       `SELECT COALESCE(SUM(amount), 0) FROM cheques WHERE direction = 'received' AND status IN ('pending', 'deposited')`
     ),
-    issued: scalar(`SELECT COALESCE(SUM(amount), 0) FROM cheques WHERE direction = 'issued' AND status = 'pending'`)
+    issued: scalar(
+      `SELECT COALESCE(SUM(amount), 0) FROM cheques WHERE direction = 'issued' AND status = 'pending'`
+    )
   }
 }

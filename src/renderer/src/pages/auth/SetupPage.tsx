@@ -12,7 +12,12 @@ export function SetupPage(): JSX.Element {
   const [form] = Form.useForm()
   const [busy, setBusy] = useState(false)
 
-  const submit = async (values: { shopName: string; username: string; pin: string; confirmPin: string }): Promise<void> => {
+  const submit = async (values: {
+    shopName: string
+    username: string
+    pin: string
+    confirmPin: string
+  }): Promise<void> => {
     if (values.pin !== values.confirmPin) {
       form.setFields([{ name: 'confirmPin', errors: ['The PINs do not match'] }])
       return
@@ -41,16 +46,32 @@ export function SetupPage(): JSX.Element {
           Set up your shop and the owner account. The owner can add staff later in Settings.
         </Typography.Paragraph>
         <Form form={form} layout="vertical" onFinish={submit} autoComplete="off">
-          <Form.Item name="shopName" label="Shop name" rules={[{ required: true, message: 'Enter the shop name' }]}>
+          <Form.Item
+            name="shopName"
+            label="Shop name"
+            rules={[{ required: true, message: 'Enter the shop name' }]}
+          >
             <Input autoFocus />
           </Form.Item>
-          <Form.Item name="username" label="Owner username" rules={[{ required: true, message: 'Enter a username' }]}>
+          <Form.Item
+            name="username"
+            label="Owner username"
+            rules={[{ required: true, message: 'Enter a username' }]}
+          >
             <Input />
           </Form.Item>
-          <Form.Item name="pin" label="PIN (4 to 8 digits)" rules={[{ required: true, message: 'Choose a PIN' }]}>
+          <Form.Item
+            name="pin"
+            label="PIN (4 to 8 digits)"
+            rules={[{ required: true, message: 'Choose a PIN' }]}
+          >
             <Input.Password inputMode="numeric" maxLength={8} />
           </Form.Item>
-          <Form.Item name="confirmPin" label="Repeat PIN" rules={[{ required: true, message: 'Repeat the PIN' }]}>
+          <Form.Item
+            name="confirmPin"
+            label="Repeat PIN"
+            rules={[{ required: true, message: 'Repeat the PIN' }]}
+          >
             <Input.Password inputMode="numeric" maxLength={8} />
           </Form.Item>
           <Button type="primary" htmlType="submit" block loading={busy}>

@@ -47,7 +47,13 @@ export function BillFormModal({ open, bill, supplierId, onClose, onSaved }: Prop
       form.setFieldsValue({ ...bill, notes: bill.notes ?? undefined })
     } else {
       const today = todayIso()
-      form.setFieldsValue({ invoiceDate: today, receivedDate: today, dueDate: today, taxAmount: 0, supplierId })
+      form.setFieldsValue({
+        invoiceDate: today,
+        receivedDate: today,
+        dueDate: today,
+        taxAmount: 0,
+        supplierId
+      })
       if (supplierId) {
         void api.suppliers.get({ id: supplierId }).then((s) => {
           setCreditDays(s.creditDays)
@@ -59,7 +65,8 @@ export function BillFormModal({ open, bill, supplierId, onClose, onSaved }: Prop
 
   /** Due date = invoice date + the supplier's credit days, until the user changes it. */
   const suggestDue = (invoiceDate: string | undefined, days: number | null): void => {
-    if (!dueTouched && invoiceDate && days !== null) form.setFieldValue('dueDate', addDays(invoiceDate, days))
+    if (!dueTouched && invoiceDate && days !== null)
+      form.setFieldValue('dueDate', addDays(invoiceDate, days))
   }
 
   const calcTax = async (): Promise<void> => {
@@ -117,7 +124,11 @@ export function BillFormModal({ open, bill, supplierId, onClose, onSaved }: Prop
       <Form form={form} layout="vertical">
         <Row gutter={16}>
           <Col span={14}>
-            <Form.Item name="supplierId" label="Supplier" rules={[{ required: true, message: 'Choose a supplier' }]}>
+            <Form.Item
+              name="supplierId"
+              label="Supplier"
+              rules={[{ required: true, message: 'Choose a supplier' }]}
+            >
               <SupplierSelect
                 onChange={(_id, s?: Supplier) => {
                   setCreditDays(s?.creditDays ?? null)
@@ -127,7 +138,11 @@ export function BillFormModal({ open, bill, supplierId, onClose, onSaved }: Prop
             </Form.Item>
           </Col>
           <Col span={10}>
-            <Form.Item name="invoiceNo" label="Invoice number" rules={[{ required: true, message: 'Enter the invoice number' }]}>
+            <Form.Item
+              name="invoiceNo"
+              label="Invoice number"
+              rules={[{ required: true, message: 'Enter the invoice number' }]}
+            >
               <Input />
             </Form.Item>
           </Col>
@@ -146,13 +161,21 @@ export function BillFormModal({ open, bill, supplierId, onClose, onSaved }: Prop
               name="dueDate"
               label="Due date"
               rules={[{ required: true }]}
-              extra={creditDays !== null && !dueTouched ? `Invoice date + ${creditDays} credit days` : undefined}
+              extra={
+                creditDays !== null && !dueTouched
+                  ? `Invoice date + ${creditDays} credit days`
+                  : undefined
+              }
             >
               <DateInput onChange={() => setDueTouched(true)} />
             </Form.Item>
           </Col>
           <Col span={8}>
-            <Form.Item name="subtotal" label="Amount before tax" rules={[{ required: true, message: 'Enter the amount' }]}>
+            <Form.Item
+              name="subtotal"
+              label="Amount before tax"
+              rules={[{ required: true, message: 'Enter the amount' }]}
+            >
               <MoneyInput />
             </Form.Item>
           </Col>

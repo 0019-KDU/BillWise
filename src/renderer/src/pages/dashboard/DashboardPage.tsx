@@ -20,7 +20,15 @@ import { PaymentFormModal } from '../payments/PaymentFormModal'
 import { formatDate, monthLabel } from '@shared/dates'
 import type { Cheque } from '@shared/types'
 
-function ChequeList({ cheques, empty, note }: { cheques: Cheque[]; empty: string; note: string }): JSX.Element {
+function ChequeList({
+  cheques,
+  empty,
+  note
+}: {
+  cheques: Cheque[]
+  empty: string
+  note: string
+}): JSX.Element {
   if (!cheques.length) return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={empty} />
   return (
     <List
@@ -46,7 +54,10 @@ export function DashboardPage(): JSX.Element {
   const [addingExpense, setAddingExpense] = useState(false)
   const { data: d, loading, reload } = useQuery(() => api.dashboard.get(), [])
 
-  const chartData = (d?.salesChart ?? []).map((p) => ({ date: p.date.slice(5).split('-').reverse().join('/'), total: p.total / 100 }))
+  const chartData = (d?.salesChart ?? []).map((p) => ({
+    date: p.date.slice(5).split('-').reverse().join('/'),
+    total: p.total / 100
+  }))
 
   return (
     <>
@@ -66,7 +77,11 @@ export function DashboardPage(): JSX.Element {
             <Button icon={<WalletOutlined />} onClick={() => setAddingExpense(true)}>
               Add expense
             </Button>
-            <Button type="primary" icon={<CalendarOutlined />} onClick={() => navigate('/sales/day')}>
+            <Button
+              type="primary"
+              icon={<CalendarOutlined />}
+              onClick={() => navigate('/sales/day')}
+            >
               End-of-day entry
             </Button>
           </>
@@ -78,7 +93,12 @@ export function DashboardPage(): JSX.Element {
           { title: "Today's sales", value: d?.todaySales },
           { title: "Today's expenses", value: d?.todayExpenses },
           { title: 'Total unpaid bills', value: d?.totalUnpaid, link: '/bills/next' },
-          { title: 'Overdue amount', value: d?.overdueAmount, danger: true, link: '/bills?status=overdue' }
+          {
+            title: 'Overdue amount',
+            value: d?.overdueAmount,
+            danger: true,
+            link: '/bills?status=overdue'
+          }
         ].map((s) => (
           <Col span={6} key={s.title}>
             <Card
@@ -101,17 +121,35 @@ export function DashboardPage(): JSX.Element {
         <Col span={14}>
           <Card
             title={`Bills due in the next ${d?.reminderDays ?? 7} days`}
-            extra={<Typography.Link onClick={() => navigate('/bills/next')}>All unpaid</Typography.Link>}
+            extra={
+              <Typography.Link onClick={() => navigate('/bills/next')}>All unpaid</Typography.Link>
+            }
             style={{ marginBottom: 16 }}
           >
-            <BillTable bills={d?.dueSoon} loading={loading} compact pageSize={false} onPay={isOwner ? (b) => setPaying(b.id) : undefined} />
+            <BillTable
+              bills={d?.dueSoon}
+              loading={loading}
+              compact
+              pageSize={false}
+              onPay={isOwner ? (b) => setPaying(b.id) : undefined}
+            />
           </Card>
           <Card title={<Typography.Text type="danger">Overdue bills</Typography.Text>}>
-            <BillTable bills={d?.overdue} loading={loading} compact pageSize={8} onPay={isOwner ? (b) => setPaying(b.id) : undefined} />
+            <BillTable
+              bills={d?.overdue}
+              loading={loading}
+              compact
+              pageSize={8}
+              onPay={isOwner ? (b) => setPaying(b.id) : undefined}
+            />
           </Card>
         </Col>
         <Col span={10}>
-          <Card title={d ? `${monthLabel(d.month.month)} so far` : 'This month'} loading={loading} style={{ marginBottom: 16 }}>
+          <Card
+            title={d ? `${monthLabel(d.month.month)} so far` : 'This month'}
+            loading={loading}
+            style={{ marginBottom: 16 }}
+          >
             <Row gutter={[16, 16]}>
               <Col span={12}>
                 <Statistic title="Sales" value={money(d?.month.sales)} />
@@ -131,13 +169,27 @@ export function DashboardPage(): JSX.Element {
               </Col>
             </Row>
           </Card>
-          <Card title="Cheques to watch" loading={loading} extra={<Typography.Link onClick={() => navigate('/cheques')}>All cheques</Typography.Link>}>
+          <Card
+            title="Cheques to watch"
+            loading={loading}
+            extra={
+              <Typography.Link onClick={() => navigate('/cheques')}>All cheques</Typography.Link>
+            }
+          >
             <Typography.Text strong>Ready to deposit</Typography.Text>
-            <ChequeList cheques={d?.chequesToDeposit ?? []} empty="Nothing to deposit" note="dated" />
+            <ChequeList
+              cheques={d?.chequesToDeposit ?? []}
+              empty="Nothing to deposit"
+              note="dated"
+            />
             <Typography.Text strong style={{ display: 'block', marginTop: 12 }}>
               Keep funds ready
             </Typography.Text>
-            <ChequeList cheques={d?.chequesToFund ?? []} empty="No issued cheques clearing soon" note="clears" />
+            <ChequeList
+              cheques={d?.chequesToFund ?? []}
+              empty="No issued cheques clearing soon"
+              note="clears"
+            />
           </Card>
         </Col>
       </Row>
@@ -148,8 +200,14 @@ export function DashboardPage(): JSX.Element {
             <BarChart data={chartData} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
               <XAxis dataKey="date" tick={{ fontSize: 11 }} interval={2} />
-              <YAxis tick={{ fontSize: 11 }} tickFormatter={(v: number) => (v >= 1000 ? `${Math.round(v / 1000)}k` : `${v}`)} />
-              <Tooltip formatter={(v: number) => money(Math.round(v * 100))} labelFormatter={(l) => `Date ${l}`} />
+              <YAxis
+                tick={{ fontSize: 11 }}
+                tickFormatter={(v: number) => (v >= 1000 ? `${Math.round(v / 1000)}k` : `${v}`)}
+              />
+              <Tooltip
+                formatter={(v: number) => money(Math.round(v * 100))}
+                labelFormatter={(l) => `Date ${l}`}
+              />
               <Bar dataKey="total" name="Sales" fill="#1f6feb" radius={[3, 3, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>

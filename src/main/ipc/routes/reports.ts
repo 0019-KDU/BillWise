@@ -12,7 +12,9 @@ export const reportsRoutes: RouteMap<ReportsApi> = {
     reports.supplierStatement(input.supplierId, input.from, input.to)
   ),
   outstanding: action('owner', () => reports.outstandingBills()),
-  chequeRegister: route('owner', S.dateRange, (input) => reports.chequeRegister(input.from, input.to)),
+  chequeRegister: route('owner', S.dateRange, (input) =>
+    reports.chequeRegister(input.from, input.to)
+  ),
   profitAndLoss: route('owner', S.dateRange, (input) => profitAndLoss(input.from, input.to)),
   exportPdf: route(
     'owner',
@@ -22,5 +24,7 @@ export const reportsRoutes: RouteMap<ReportsApi> = {
     }),
     (input, ctx) => exportReportPdf(ctx.sender, input.report, input.params)
   ),
-  openExported: route('owner', z.object({ path: z.string().max(1000) }), (input) => openExportedPdf(input.path))
+  openExported: route('owner', z.object({ path: z.string().max(1000) }), (input) =>
+    openExportedPdf(input.path)
+  )
 }

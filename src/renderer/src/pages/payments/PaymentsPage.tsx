@@ -23,7 +23,13 @@ export function PaymentsPage(): JSX.Element {
 
   const { data, loading, reload } = useQuery(
     () =>
-      api.payments.list({ from: range.from, to: range.to, supplierId: supplierId ?? undefined, method, includeReversed }),
+      api.payments.list({
+        from: range.from,
+        to: range.to,
+        supplierId: supplierId ?? undefined,
+        method,
+        includeReversed
+      }),
     [range, supplierId, method, includeReversed]
   )
   const total = (data ?? []).filter((p) => !p.isReversed).reduce((s, p) => s + p.amount, 0)
@@ -51,9 +57,20 @@ export function PaymentsPage(): JSX.Element {
             format="DD/MM/YYYY"
             allowClear={false}
             value={[dayjs(range.from), dayjs(range.to)]}
-            onChange={(r) => r?.[0] && r[1] && setRange({ from: r[0].format('YYYY-MM-DD'), to: r[1].format('YYYY-MM-DD') })}
+            onChange={(r) =>
+              r?.[0] &&
+              r[1] &&
+              setRange({ from: r[0].format('YYYY-MM-DD'), to: r[1].format('YYYY-MM-DD') })
+            }
           />
-          <SupplierSelect allowClear includeInactive placeholder="All suppliers" style={{ width: 220 }} value={supplierId} onChange={(v) => setSupplierId(v)} />
+          <SupplierSelect
+            allowClear
+            includeInactive
+            placeholder="All suppliers"
+            style={{ width: 220 }}
+            value={supplierId}
+            onChange={(v) => setSupplierId(v)}
+          />
           <Select
             allowClear
             placeholder="Any method"

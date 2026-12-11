@@ -52,7 +52,11 @@ export function SupplierFormModal({ open, supplier, onClose, onSaved }: Props): 
       destroyOnHidden
     >
       <Form form={form} layout="vertical">
-        <Form.Item name="name" label="Supplier name" rules={[{ required: true, message: 'Enter the supplier name' }]}>
+        <Form.Item
+          name="name"
+          label="Supplier name"
+          rules={[{ required: true, message: 'Enter the supplier name' }]}
+        >
           <Input autoFocus />
         </Form.Item>
         <Row gutter={16}>

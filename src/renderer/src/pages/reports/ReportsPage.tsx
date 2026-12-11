@@ -9,7 +9,12 @@ import { SupplierSelect } from '../../components/SupplierSelect'
 import { useSettings } from '../../context/SettingsContext'
 import { useQuery } from '../../hooks/useQuery'
 import { MonthlyReportView } from '../../report/MonthlyReportView'
-import { ChequeRegisterView, OutstandingView, ProfitLossView, SupplierStatementView } from '../../report/OtherReportViews'
+import {
+  ChequeRegisterView,
+  OutstandingView,
+  ProfitLossView,
+  SupplierStatementView
+} from '../../report/OtherReportViews'
 import { shopFrom } from '../../report/ReportParts'
 import type { ReportKind } from '@shared/api'
 import { addDays, currentMonth, monthRange, todayIso } from '@shared/dates'
@@ -27,7 +32,13 @@ function useExport(): (report: ReportKind, params: Record<string, string>) => Pr
           message: 'PDF saved',
           description: path,
           actions: (
-            <Button type="primary" size="small" onClick={() => api.reports.openExported({ path }).catch((e) => message.error(errorMessage(e)))}>
+            <Button
+              type="primary"
+              size="small"
+              onClick={() =>
+                api.reports.openExported({ path }).catch((e) => message.error(errorMessage(e)))
+              }
+            >
               Open PDF
             </Button>
           )
@@ -40,7 +51,17 @@ function useExport(): (report: ReportKind, params: Record<string, string>) => Pr
   }
 }
 
-function Frame({ controls, onExport, loading, children }: { controls: ReactNode; onExport: () => void; loading: boolean; children: ReactNode }): JSX.Element {
+function Frame({
+  controls,
+  onExport,
+  loading,
+  children
+}: {
+  controls: ReactNode
+  onExport: () => void
+  loading: boolean
+  children: ReactNode
+}): JSX.Element {
   return (
     <>
       <Space wrap style={{ marginBottom: 16 }}>
@@ -69,7 +90,11 @@ function MonthlyTab(): JSX.Element {
   const exportPdf = useExport()
   const { data, loading } = useQuery(() => api.reports.monthly({ month }), [month])
   return (
-    <Frame controls={<MonthInput value={month} onChange={setMonth} />} onExport={() => exportPdf('monthly', { month })} loading={loading}>
+    <Frame
+      controls={<MonthInput value={month} onChange={setMonth} />}
+      onExport={() => exportPdf('monthly', { month })}
+      loading={loading}
+    >
       {data ? <MonthlyReportView data={data} /> : <Empty />}
     </Frame>
   )
@@ -81,21 +106,33 @@ function StatementTab({ initialSupplierId }: { initialSupplierId: number | null 
   const shop = useShop()
   const exportPdf = useExport()
   const { data, loading } = useQuery(
-    () => (supplierId ? api.reports.supplierStatement({ supplierId, ...range }) : Promise.resolve(null)),
+    () =>
+      supplierId ? api.reports.supplierStatement({ supplierId, ...range }) : Promise.resolve(null),
     [supplierId, range]
   )
   return (
     <Frame
       controls={
         <>
-          <SupplierSelect includeInactive style={{ width: 260 }} value={supplierId} onChange={(v) => setSupplierId(v)} />
+          <SupplierSelect
+            includeInactive
+            style={{ width: 260 }}
+            value={supplierId}
+            onChange={(v) => setSupplierId(v)}
+          />
           <DateRangeInput value={range} onChange={setRange} />
         </>
       }
-      onExport={() => supplierId && exportPdf('supplier-statement', { supplierId: String(supplierId), ...range })}
+      onExport={() =>
+        supplierId && exportPdf('supplier-statement', { supplierId: String(supplierId), ...range })
+      }
       loading={loading}
     >
-      {data ? <SupplierStatementView shop={shop} data={data} /> : <Empty description="Choose a supplier" />}
+      {data ? (
+        <SupplierStatementView shop={shop} data={data} />
+      ) : (
+        <Empty description="Choose a supplier" />
+      )}
     </Frame>
   )
 }
@@ -117,7 +154,11 @@ function ChequeRegisterTab(): JSX.Element {
   const exportPdf = useExport()
   const { data, loading } = useQuery(() => api.reports.chequeRegister(range), [range])
   return (
-    <Frame controls={<DateRangeInput value={range} onChange={setRange} />} onExport={() => exportPdf('cheque-register', range)} loading={loading}>
+    <Frame
+      controls={<DateRangeInput value={range} onChange={setRange} />}
+      onExport={() => exportPdf('cheque-register', range)}
+      loading={loading}
+    >
       <ChequeRegisterView shop={shop} cheques={data ?? []} from={range.from} to={range.to} />
     </Frame>
   )
@@ -129,7 +170,11 @@ function ProfitLossTab(): JSX.Element {
   const exportPdf = useExport()
   const { data, loading } = useQuery(() => api.reports.profitAndLoss(range), [range])
   return (
-    <Frame controls={<DateRangeInput value={range} onChange={setRange} />} onExport={() => exportPdf('profit-loss', range)} loading={loading}>
+    <Frame
+      controls={<DateRangeInput value={range} onChange={setRange} />}
+      onExport={() => exportPdf('profit-loss', range)}
+      loading={loading}
+    >
       {data ? <ProfitLossView shop={shop} data={data} /> : <Empty />}
     </Frame>
   )
@@ -141,14 +186,21 @@ export function ReportsPage(): JSX.Element {
   const supplierId = params.get('supplierId') ? Number(params.get('supplierId')) : null
   return (
     <>
-      <PageHeader title="Reports" subtitle="Every report is worked out from the raw records and can be saved as an A4 PDF." />
+      <PageHeader
+        title="Reports"
+        subtitle="Every report is worked out from the raw records and can be saved as an A4 PDF."
+      />
       <Tabs
         activeKey={tab}
         onChange={(k) => setParams({ tab: k })}
         destroyOnHidden
         items={[
           { key: 'monthly', label: 'Monthly report', children: <MonthlyTab /> },
-          { key: 'statement', label: 'Supplier statement', children: <StatementTab initialSupplierId={supplierId} /> },
+          {
+            key: 'statement',
+            label: 'Supplier statement',
+            children: <StatementTab initialSupplierId={supplierId} />
+          },
           { key: 'outstanding', label: 'Outstanding bills', children: <OutstandingTab /> },
           { key: 'cheques', label: 'Cheque register', children: <ChequeRegisterTab /> },
           { key: 'pl', label: 'Profit and loss', children: <ProfitLossTab /> }

@@ -46,7 +46,10 @@ export function AuditPage(): JSX.Element {
 
   return (
     <>
-      <PageHeader title="Audit log" subtitle="Every create, edit, void, delete and status change, with who did it and when." />
+      <PageHeader
+        title="Audit log"
+        subtitle="Every create, edit, void, delete and status change, with who did it and when."
+      />
       <Card>
         <Space wrap style={{ marginBottom: 16 }}>
           <DatePicker.RangePicker
@@ -54,7 +57,11 @@ export function AuditPage(): JSX.Element {
             value={range ? [dayjs(range.from), dayjs(range.to)] : null}
             onChange={(r) => {
               setPage(1)
-              setRange(r?.[0] && r[1] ? { from: r[0].format('YYYY-MM-DD'), to: r[1].format('YYYY-MM-DD') } : null)
+              setRange(
+                r?.[0] && r[1]
+                  ? { from: r[0].format('YYYY-MM-DD'), to: r[1].format('YYYY-MM-DD') }
+                  : null
+              )
             }}
           />
           <Input
@@ -72,7 +79,13 @@ export function AuditPage(): JSX.Element {
           size="small"
           loading={loading}
           dataSource={data?.rows}
-          pagination={{ current: page, pageSize, total: data?.total ?? 0, onChange: setPage, showSizeChanger: false }}
+          pagination={{
+            current: page,
+            pageSize,
+            total: data?.total ?? 0,
+            onChange: setPage,
+            showSizeChanger: false
+          }}
           expandable={{
             rowExpandable: (r) => Boolean(r.oldValue || r.newValue),
             expandedRowRender: (r) => (
@@ -80,22 +93,34 @@ export function AuditPage(): JSX.Element {
                 {r.oldValue && (
                   <div>
                     <Typography.Text strong>Before</Typography.Text>
-                    <pre style={{ maxWidth: 520, whiteSpace: 'pre-wrap', fontSize: 12 }}>{pretty(r.oldValue)}</pre>
+                    <pre style={{ maxWidth: 520, whiteSpace: 'pre-wrap', fontSize: 12 }}>
+                      {pretty(r.oldValue)}
+                    </pre>
                   </div>
                 )}
                 {r.newValue && (
                   <div>
                     <Typography.Text strong>After</Typography.Text>
-                    <pre style={{ maxWidth: 520, whiteSpace: 'pre-wrap', fontSize: 12 }}>{pretty(r.newValue)}</pre>
+                    <pre style={{ maxWidth: 520, whiteSpace: 'pre-wrap', fontSize: 12 }}>
+                      {pretty(r.newValue)}
+                    </pre>
                   </div>
                 )}
               </Space>
             )
           }}
           columns={[
-            { title: 'When', dataIndex: 'createdAt', render: (v) => dayjs(v).format('DD/MM/YYYY HH:mm:ss') },
+            {
+              title: 'When',
+              dataIndex: 'createdAt',
+              render: (v) => dayjs(v).format('DD/MM/YYYY HH:mm:ss')
+            },
             { title: 'User', dataIndex: 'username' },
-            { title: 'Action', dataIndex: 'action', render: (a) => <Tag color={ACTION_COLORS[a]}>{a}</Tag> },
+            {
+              title: 'Action',
+              dataIndex: 'action',
+              render: (a) => <Tag color={ACTION_COLORS[a]}>{a}</Tag>
+            },
             { title: 'Table', dataIndex: 'tableName' },
             { title: 'Record', dataIndex: 'recordId' }
           ]}

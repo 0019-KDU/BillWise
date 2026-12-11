@@ -3,7 +3,13 @@ import { scalar } from '../db/query'
 import { queryBills } from './bills'
 import { queryCheques } from './cheques'
 import { getSettings } from './settings'
-import { billsPaidTotal, dailySalesSeries, expensesTotal, profitAndLoss, salesTotal } from './figures'
+import {
+  billsPaidTotal,
+  dailySalesSeries,
+  expensesTotal,
+  profitAndLoss,
+  salesTotal
+} from './figures'
 import { addDays, currentMonth, eachDay, todayIso } from '../../shared/dates'
 import type { DashboardData } from '../../shared/types'
 
@@ -21,7 +27,9 @@ export function dashboardData(): DashboardData {
     reminderDays,
     todaySales: salesTotal(today, today),
     todayExpenses: expensesTotal(today, today),
-    totalUnpaid: scalar('SELECT COALESCE(SUM(balance), 0) FROM v_bills WHERE is_void = 0 AND balance > 0'),
+    totalUnpaid: scalar(
+      'SELECT COALESCE(SUM(balance), 0) FROM v_bills WHERE is_void = 0 AND balance > 0'
+    ),
     overdueAmount: scalar('SELECT COALESCE(SUM(balance), 0) FROM v_bills WHERE is_overdue = 1'),
     dueSoon: queryBills(
       new Where().add('is_void = 0 AND balance > 0 AND due_date BETWEEN @today AND @horizon', {
@@ -31,12 +39,18 @@ export function dashboardData(): DashboardData {
     ),
     overdue: queryBills(new Where().add('is_overdue = 1')),
     chequesToDeposit: queryCheques(
-      new Where().add(`c.direction = 'received' AND c.status = 'pending' AND c.cheque_date <= @today`, { today })
+      new Where().add(
+        `c.direction = 'received' AND c.status = 'pending' AND c.cheque_date <= @today`,
+        { today }
+      )
     ),
     chequesToFund: queryCheques(
-      new Where().add(`c.direction = 'issued' AND c.status = 'pending' AND c.cheque_date <= @horizon`, {
-        horizon
-      })
+      new Where().add(
+        `c.direction = 'issued' AND c.status = 'pending' AND c.cheque_date <= @horizon`,
+        {
+          horizon
+        }
+      )
     ),
     month: {
       month,

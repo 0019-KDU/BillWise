@@ -23,7 +23,17 @@ export function shopFrom(settings: AppSettings | null, logoDataUrl: string | nul
   }
 }
 
-export function ReportHeader({ shop, title, period, generatedAt }: { shop: ShopInfo; title: string; period?: string; generatedAt?: string }): JSX.Element {
+export function ReportHeader({
+  shop,
+  title,
+  period,
+  generatedAt
+}: {
+  shop: ShopInfo
+  title: string
+  period?: string
+  generatedAt?: string
+}): JSX.Element {
   return (
     <div className="report-header">
       <div className="shop">
@@ -32,7 +42,10 @@ export function ReportHeader({ shop, title, period, generatedAt }: { shop: ShopI
           <h1>{shop.shopName || 'BillWise'}</h1>
           {shop.shopAddress && <div className="muted">{shop.shopAddress}</div>}
           <div className="muted">
-            {[shop.shopPhone && `Tel: ${shop.shopPhone}`, shop.shopTaxRegNo && `Tax reg. no: ${shop.shopTaxRegNo}`]
+            {[
+              shop.shopPhone && `Tel: ${shop.shopPhone}`,
+              shop.shopTaxRegNo && `Tax reg. no: ${shop.shopTaxRegNo}`
+            ]
               .filter(Boolean)
               .join(' · ')}
           </div>
@@ -41,7 +54,13 @@ export function ReportHeader({ shop, title, period, generatedAt }: { shop: ShopI
       <div className="title-block">
         <h1>{title}</h1>
         {period && <div>{period}</div>}
-        <div className="muted">Generated {formatDate((generatedAt ?? new Date().toISOString()).slice(0, 10))} {new Date(generatedAt ?? Date.now()).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</div>
+        <div className="muted">
+          Generated {formatDate((generatedAt ?? new Date().toISOString()).slice(0, 10))}{' '}
+          {new Date(generatedAt ?? Date.now()).toLocaleTimeString('en-GB', {
+            hour: '2-digit',
+            minute: '2-digit'
+          })}
+        </div>
       </div>
     </div>
   )
@@ -71,7 +90,11 @@ export function Empty({ text }: { text: string }): JSX.Element {
   return <div className="empty">{text}</div>
 }
 
-export function SummaryGrid({ items }: { items: Array<{ label: string; value: Cents }> }): JSX.Element {
+export function SummaryGrid({
+  items
+}: {
+  items: Array<{ label: string; value: Cents }>
+}): JSX.Element {
   const { money } = useSettings()
   return (
     <div className="summary-grid">

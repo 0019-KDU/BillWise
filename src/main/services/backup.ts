@@ -1,6 +1,14 @@
 import Database from 'better-sqlite3'
 import { app, BrowserWindow, dialog, type WebContents } from 'electron'
-import { existsSync, mkdirSync, readdirSync, renameSync, statSync, unlinkSync, copyFileSync } from 'fs'
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  renameSync,
+  statSync,
+  unlinkSync,
+  copyFileSync
+} from 'fs'
 import { basename, join } from 'path'
 import { closeDatabase, databasePath, getSqlite } from '../db/client'
 import { SCHEMA_VERSION } from '../db/migrations'
@@ -63,7 +71,10 @@ export function backupStatus(): BackupStatus {
   }
 }
 
-export async function chooseBackupFolder(sender: WebContents, userId: number): Promise<string | null> {
+export async function chooseBackupFolder(
+  sender: WebContents,
+  userId: number
+): Promise<string | null> {
   const win = BrowserWindow.fromWebContents(sender)
   const options: Electron.OpenDialogOptions = {
     title: 'Choose the backup folder (USB drive or a Google Drive synced folder)',
@@ -122,7 +133,8 @@ function validateBackupFile(path: string): void {
       .all()
       .map((r) => (r as { name: string }).name)
     for (const t of ['users', 'suppliers', 'bills', 'payments', 'daily_sales', 'expenses']) {
-      if (!tables.includes(t)) throw new AppError('VALIDATION', 'This is not a BillWise backup file.')
+      if (!tables.includes(t))
+        throw new AppError('VALIDATION', 'This is not a BillWise backup file.')
     }
   } catch (err) {
     if (err instanceof AppError) throw err
@@ -136,7 +148,10 @@ function validateBackupFile(path: string): void {
  * Restore: pick a backup, check it, save a copy of the current database,
  * then replace it and restart the app.
  */
-export async function restoreFromBackup(sender: WebContents, userId: number): Promise<{ restored: boolean }> {
+export async function restoreFromBackup(
+  sender: WebContents,
+  userId: number
+): Promise<{ restored: boolean }> {
   const win = BrowserWindow.fromWebContents(sender)
   const options: Electron.OpenDialogOptions = {
     title: 'Choose a BillWise backup to restore',
@@ -147,7 +162,8 @@ export async function restoreFromBackup(sender: WebContents, userId: number): Pr
   const res = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options)
   if (res.canceled || !res.filePaths[0]) return { restored: false }
   const source = res.filePaths[0]
-  if (source === databasePath()) throw new AppError('VALIDATION', 'Choose a backup file, not the live database.')
+  if (source === databasePath())
+    throw new AppError('VALIDATION', 'Choose a backup file, not the live database.')
 
   validateBackupFile(source)
 

@@ -24,9 +24,10 @@ export const mapBill = (r: Bill): Bill => ({
 })
 
 export function queryBills(where: Where, orderBy = 'due_date ASC, id ASC'): Bill[] {
-  return all<Bill>(`SELECT ${BILL_COLUMNS} FROM v_bills ${where} ORDER BY ${orderBy}`, where.params).map(
-    mapBill
-  )
+  return all<Bill>(
+    `SELECT ${BILL_COLUMNS} FROM v_bills ${where} ORDER BY ${orderBy}`,
+    where.params
+  ).map(mapBill)
 }
 
 export function listBills(input: BillListData = {}): Bill[] {
@@ -58,9 +59,12 @@ export function getBill(id: number): Bill {
 
 /** Paid amount from live (not reversed) payments. */
 export function paidAmount(billId: number): number {
-  return scalar('SELECT COALESCE(SUM(amount), 0) FROM payments WHERE bill_id = @billId AND is_reversed = 0', {
-    billId
-  })
+  return scalar(
+    'SELECT COALESCE(SUM(amount), 0) FROM payments WHERE bill_id = @billId AND is_reversed = 0',
+    {
+      billId
+    }
+  )
 }
 
 /**
@@ -107,7 +111,10 @@ export function saveBill(input: BillData, actor: SessionUser): Bill {
       const before = getBill(input.id)
       if (before.isVoid) throw rule('A void bill cannot be edited.')
       if (input.total < before.paidAmount) {
-        throw rule('The total cannot be less than what has already been paid on this bill.', 'total')
+        throw rule(
+          'The total cannot be less than what has already been paid on this bill.',
+          'total'
+        )
       }
       let attachmentPath = before.attachmentPath
       if (input.removeAttachment) attachmentPath = null
@@ -125,8 +132,11 @@ export function saveBill(input: BillData, actor: SessionUser): Bill {
       return after
     }
 
-    if (!supplier.isActive) throw rule('This supplier is deactivated. Reactivate it first.', 'supplierId')
-    const attachmentPath = input.attachmentToken ? storePickedFile(input.attachmentToken, 'bills') : null
+    if (!supplier.isActive)
+      throw rule('This supplier is deactivated. Reactivate it first.', 'supplierId')
+    const attachmentPath = input.attachmentToken
+      ? storePickedFile(input.attachmentToken, 'bills')
+      : null
     const { lastId } = run(
       `INSERT INTO bills (supplier_id, invoice_no, invoice_date, received_date, due_date, subtotal,
          tax_amount, total, notes, attachment_path, created_by)

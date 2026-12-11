@@ -23,7 +23,10 @@ LEFT JOIN (
   GROUP BY supplier_id
 ) b ON b.supplier_id = s.id`
 
-const map = (r: SupplierWithBalance): SupplierWithBalance => ({ ...r, isActive: Boolean(r.isActive) })
+const map = (r: SupplierWithBalance): SupplierWithBalance => ({
+  ...r,
+  isActive: Boolean(r.isActive)
+})
 
 export function listSuppliers(input: SupplierListInput = {}): SupplierWithBalance[] {
   const where = new Where()
@@ -31,7 +34,10 @@ export function listSuppliers(input: SupplierListInput = {}): SupplierWithBalanc
     .when(input?.search, `s.name LIKE @search ESCAPE '\\'`, {
       search: `%${(input?.search ?? '').replace(/[%_\\]/g, (c) => `\\${c}`)}%`
     })
-  return all<SupplierWithBalance>(`${SELECT} ${where} ORDER BY s.name COLLATE NOCASE`, where.params).map(map)
+  return all<SupplierWithBalance>(
+    `${SELECT} ${where} ORDER BY s.name COLLATE NOCASE`,
+    where.params
+  ).map(map)
 }
 
 export function getSupplier(id: number): SupplierWithBalance {
@@ -96,7 +102,14 @@ export function setSupplierActive(id: number, isActive: boolean, userId: number)
     const before = plain(getSupplier(id))
     run('UPDATE suppliers SET is_active = @active WHERE id = @id', { id, active: isActive ? 1 : 0 })
     const after = plain(getSupplier(id))
-    audit(userId, 'update', 'suppliers', id, { isActive: before.isActive }, { isActive: after.isActive })
+    audit(
+      userId,
+      'update',
+      'suppliers',
+      id,
+      { isActive: before.isActive },
+      { isActive: after.isActive }
+    )
     return after
   })
 }

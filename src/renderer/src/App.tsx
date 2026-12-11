@@ -29,7 +29,11 @@ dayjs.locale('en-gb')
 
 function OwnerRoute({ children }: { children: JSX.Element }): JSX.Element {
   const { isOwner } = useAuth()
-  return isOwner ? children : <Result status="403" title="Owner only" subTitle="Ask the owner to do this." />
+  return isOwner ? (
+    children
+  ) : (
+    <Result status="403" title="Owner only" subTitle="Ask the owner to do this." />
+  )
 }
 
 function SignedInApp(): JSX.Element {
@@ -53,10 +57,38 @@ function SignedInApp(): JSX.Element {
                 <Route path="/sales/day" element={<EndOfDayPage />} />
                 <Route path="/expenses" element={<ExpensesPage />} />
                 <Route path="/" element={<DashboardPage />} />
-                <Route path="/tax" element={<OwnerRoute><TaxPage /></OwnerRoute>} />
-                <Route path="/settings" element={<OwnerRoute><SettingsPage /></OwnerRoute>} />
-                <Route path="/audit" element={<OwnerRoute><AuditPage /></OwnerRoute>} />
-                <Route path="/reports" element={<OwnerRoute><ReportsPage /></OwnerRoute>} />
+                <Route
+                  path="/tax"
+                  element={
+                    <OwnerRoute>
+                      <TaxPage />
+                    </OwnerRoute>
+                  }
+                />
+                <Route
+                  path="/settings"
+                  element={
+                    <OwnerRoute>
+                      <SettingsPage />
+                    </OwnerRoute>
+                  }
+                />
+                <Route
+                  path="/audit"
+                  element={
+                    <OwnerRoute>
+                      <AuditPage />
+                    </OwnerRoute>
+                  }
+                />
+                <Route
+                  path="/reports"
+                  element={
+                    <OwnerRoute>
+                      <ReportsPage />
+                    </OwnerRoute>
+                  }
+                />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </AppLayout>
@@ -97,4 +129,3 @@ export default function App(): JSX.Element {
     </ConfigProvider>
   )
 }
-

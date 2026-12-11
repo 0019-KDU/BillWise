@@ -17,7 +17,13 @@ interface Props {
 }
 
 /** Choose a file through the main process. The form gets a token, never a path. */
-export function FilePicker({ value, onChange, kind = 'document', existing, label }: Props): JSX.Element {
+export function FilePicker({
+  value,
+  onChange,
+  kind = 'document',
+  existing,
+  label
+}: Props): JSX.Element {
   const { message } = App.useApp()
   const current = value ?? { token: null, fileName: null, remove: false }
   const showExisting = existing && !current.remove && !current.token

@@ -93,12 +93,24 @@ export function ExpenseFormModal({ open, expense, date, onClose, onSaved }: Prop
             </Form.Item>
           </Col>
           <Col span={12}>
-            <Form.Item name="categoryId" label="Category" rules={[{ required: true, message: 'Choose a category' }]}>
-              <Select showSearch optionFilterProp="label" options={options.map((c) => ({ value: c.id, label: c.name }))} />
+            <Form.Item
+              name="categoryId"
+              label="Category"
+              rules={[{ required: true, message: 'Choose a category' }]}
+            >
+              <Select
+                showSearch
+                optionFilterProp="label"
+                options={options.map((c) => ({ value: c.id, label: c.name }))}
+              />
             </Form.Item>
           </Col>
           <Col span={12}>
-            <Form.Item name="amount" label="Amount" rules={[{ required: true, message: 'Enter the amount' }]}>
+            <Form.Item
+              name="amount"
+              label="Amount"
+              rules={[{ required: true, message: 'Enter the amount' }]}
+            >
               <MoneyInput autoFocus />
             </Form.Item>
           </Col>

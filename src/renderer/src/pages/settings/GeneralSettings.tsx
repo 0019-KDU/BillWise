@@ -1,4 +1,17 @@
-import { App, Button, Card, Col, Form, Image, Input, InputNumber, Row, Select, Space, Switch } from 'antd'
+import {
+  App,
+  Button,
+  Card,
+  Col,
+  Form,
+  Image,
+  Input,
+  InputNumber,
+  Row,
+  Select,
+  Space,
+  Switch
+} from 'antd'
 import { useEffect, useState } from 'react'
 import { api, errorMessage } from '../../api'
 import { checkWith, showFormError } from '../../components/forms'
@@ -115,7 +128,12 @@ export function GeneralSettings(): JSX.Element {
           </Col>
           <Col span={6}>
             <Form.Item name="decimals" label="Decimals shown">
-              <Select options={[{ value: 2, label: '2 (1,250.50)' }, { value: 0, label: '0 (1,251)' }]} />
+              <Select
+                options={[
+                  { value: 2, label: '2 (1,250.50)' },
+                  { value: 0, label: '0 (1,251)' }
+                ]}
+              />
             </Form.Item>
           </Col>
           <Col span={6}>

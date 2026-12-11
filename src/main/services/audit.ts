@@ -61,9 +61,11 @@ export function listAudit(input: AuditListInput = {}): Paged<AuditEntry> {
   }
   const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : ''
   const db = getSqlite()
-  const total = (db.prepare(`SELECT COUNT(*) AS n FROM audit_log a ${whereSql}`).get(params) as {
-    n: number
-  }).n
+  const total = (
+    db.prepare(`SELECT COUNT(*) AS n FROM audit_log a ${whereSql}`).get(params) as {
+      n: number
+    }
+  ).n
   const rows = db
     .prepare(
       `SELECT a.id, a.user_id AS userId, u.username, a.action, a.table_name AS tableName,

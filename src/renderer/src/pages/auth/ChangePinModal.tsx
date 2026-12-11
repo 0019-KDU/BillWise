@@ -3,7 +3,13 @@ import { api } from '../../api'
 import { checkWith, showFormError } from '../../components/forms'
 import { changePinInput } from '@shared/schemas'
 
-export function ChangePinModal({ open, onClose }: { open: boolean; onClose: () => void }): JSX.Element {
+export function ChangePinModal({
+  open,
+  onClose
+}: {
+  open: boolean
+  onClose: () => void
+}): JSX.Element {
   const [form] = Form.useForm()
   const { message } = App.useApp()
 
@@ -26,7 +32,14 @@ export function ChangePinModal({ open, onClose }: { open: boolean; onClose: () =
   }
 
   return (
-    <Modal title="Change my PIN" open={open} onOk={submit} onCancel={onClose} okText="Change PIN" destroyOnHidden>
+    <Modal
+      title="Change my PIN"
+      open={open}
+      onOk={submit}
+      onCancel={onClose}
+      okText="Change PIN"
+      destroyOnHidden
+    >
       <Form form={form} layout="vertical" preserve={false}>
         <Form.Item name="currentPin" label="Current PIN" rules={[{ required: true }]}>
           <Input.Password inputMode="numeric" maxLength={8} />

@@ -9,7 +9,10 @@ import type { ExpenseCategory } from '@shared/types'
 export function CategoriesSettings(): JSX.Element {
   const { message } = App.useApp()
   const { settings, reload: reloadSettings } = useSettings()
-  const { data, loading, reload } = useQuery(() => api.settings.categories({ includeInactive: true }), [])
+  const { data, loading, reload } = useQuery(
+    () => api.settings.categories({ includeInactive: true }),
+    []
+  )
   const [newName, setNewName] = useState('')
   const [methods, setMethods] = useState<string[]>([])
 
@@ -17,7 +20,11 @@ export function CategoriesSettings(): JSX.Element {
     if (settings) setMethods(settings.expensePaymentMethods)
   }, [settings])
 
-  const saveCategory = async (input: { id?: number; name: string; isActive?: boolean }): Promise<void> => {
+  const saveCategory = async (input: {
+    id?: number
+    name: string
+    isActive?: boolean
+  }): Promise<void> => {
     try {
       await api.settings.saveCategory(input)
       void reload()
@@ -53,7 +60,11 @@ export function CategoriesSettings(): JSX.Element {
       <Col span={14}>
         <Card title="Expense categories">
           <Space.Compact style={{ width: '100%', marginBottom: 16 }}>
-            <Input placeholder="New category name" value={newName} onChange={(e) => setNewName(e.target.value)} />
+            <Input
+              placeholder="New category name"
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+            />
             <Button
               type="primary"
               icon={<PlusOutlined />}
@@ -77,7 +88,12 @@ export function CategoriesSettings(): JSX.Element {
                 title: 'Name',
                 dataIndex: 'name',
                 render: (v, c) => (
-                  <Typography.Text editable={{ onChange: (name) => name.trim() && name !== v && saveCategory({ id: c.id, name: name.trim() }) }}>
+                  <Typography.Text
+                    editable={{
+                      onChange: (name) =>
+                        name.trim() && name !== v && saveCategory({ id: c.id, name: name.trim() })
+                    }}
+                  >
                     {v}
                   </Typography.Text>
                 )
@@ -86,7 +102,13 @@ export function CategoriesSettings(): JSX.Element {
                 title: 'In use',
                 dataIndex: 'isActive',
                 width: 100,
-                render: (v, c) => <Switch size="small" checked={v} onChange={(isActive) => saveCategory({ id: c.id, name: c.name, isActive })} />
+                render: (v, c) => (
+                  <Switch
+                    size="small"
+                    checked={v}
+                    onChange={(isActive) => saveCategory({ id: c.id, name: c.name, isActive })}
+                  />
+                )
               }
             ]}
           />

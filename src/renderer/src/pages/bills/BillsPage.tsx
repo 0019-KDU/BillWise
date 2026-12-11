@@ -19,7 +19,9 @@ export function BillsPage(): JSX.Element {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const [supplierId, setSupplierId] = useState<number | null>(null)
-  const [status, setStatus] = useState<BillStatus | undefined>((params.get('status') as BillStatus) ?? undefined)
+  const [status, setStatus] = useState<BillStatus | undefined>(
+    (params.get('status') as BillStatus) ?? undefined
+  )
   const [month, setMonth] = useState<string | undefined>()
   const [due, setDue] = useState<{ from: string; to: string } | null>(null)
   const [search, setSearch] = useState('')
@@ -87,7 +89,11 @@ export function BillsPage(): JSX.Element {
             format="DD/MM/YYYY"
             value={due ? [dayjs(due.from), dayjs(due.to)] : null}
             onChange={(r) =>
-              setDue(r && r[0] && r[1] ? { from: r[0].format('YYYY-MM-DD'), to: r[1].format('YYYY-MM-DD') } : null)
+              setDue(
+                r && r[0] && r[1]
+                  ? { from: r[0].format('YYYY-MM-DD'), to: r[1].format('YYYY-MM-DD') }
+                  : null
+              )
             }
           />
           <Input
@@ -102,7 +108,11 @@ export function BillsPage(): JSX.Element {
             <Typography.Text>Show void</Typography.Text>
           </Space>
         </Space>
-        <BillTable bills={data} loading={loading} onPay={isOwner ? (b) => setPaying(b.id) : undefined} />
+        <BillTable
+          bills={data}
+          loading={loading}
+          onPay={isOwner ? (b) => setPaying(b.id) : undefined}
+        />
       </Card>
       <BillFormModal
         open={adding}

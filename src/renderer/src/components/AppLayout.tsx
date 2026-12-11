@@ -26,19 +26,36 @@ import { ChangePinModal } from '../pages/auth/ChangePinModal'
 
 type Item = Required<MenuProps>['items'][number] & { ownerOnly?: boolean }
 
-const ITEMS: Array<{ key: string; label: string; icon: ReactNode; ownerOnly?: boolean; group?: string }> = [
+const ITEMS: Array<{
+  key: string
+  label: string
+  icon: ReactNode
+  ownerOnly?: boolean
+  group?: string
+}> = [
   { key: '/', label: 'Dashboard', icon: <DashboardOutlined /> },
   { key: '/sales/day', label: 'End of day', icon: <CalendarOutlined />, group: 'Daily' },
   { key: '/expenses', label: 'Expenses', icon: <WalletOutlined />, group: 'Daily' },
   { key: '/sales', label: 'Sales history', icon: <FileDoneOutlined />, group: 'Daily' },
   { key: '/bills', label: 'Bills', icon: <FileTextOutlined />, group: 'Suppliers' },
-  { key: '/bills/next', label: 'Next bills to pay', icon: <CalculatorOutlined />, group: 'Suppliers' },
+  {
+    key: '/bills/next',
+    label: 'Next bills to pay',
+    icon: <CalculatorOutlined />,
+    group: 'Suppliers'
+  },
   { key: '/payments', label: 'Payments', icon: <TransactionOutlined />, group: 'Suppliers' },
   { key: '/suppliers', label: 'Suppliers', icon: <ShopOutlined />, group: 'Suppliers' },
   { key: '/cheques', label: 'Cheques', icon: <BankOutlined />, group: 'Suppliers' },
   { key: '/tax', label: 'Tax', icon: <CalculatorOutlined />, ownerOnly: true, group: 'Owner' },
   { key: '/reports', label: 'Reports', icon: <FilePdfOutlined />, ownerOnly: true, group: 'Owner' },
-  { key: '/settings', label: 'Settings', icon: <SettingOutlined />, ownerOnly: true, group: 'Owner' },
+  {
+    key: '/settings',
+    label: 'Settings',
+    icon: <SettingOutlined />,
+    ownerOnly: true,
+    group: 'Owner'
+  },
   { key: '/audit', label: 'Audit log', icon: <AuditOutlined />, ownerOnly: true, group: 'Owner' }
 ]
 
@@ -63,7 +80,9 @@ function menuItems(isOwner: boolean): Item[] {
 
 /** Longest menu key that prefixes the current path, so nested pages keep their menu item selected. */
 function selectedKey(pathname: string): string {
-  const keys = ITEMS.map((i) => i.key).filter((k) => (k === '/' ? pathname === '/' : pathname === k || pathname.startsWith(`${k}/`)))
+  const keys = ITEMS.map((i) => i.key).filter((k) =>
+    k === '/' ? pathname === '/' : pathname === k || pathname.startsWith(`${k}/`)
+  )
   return keys.sort((a, b) => b.length - a.length)[0] ?? '/'
 }
 
@@ -77,7 +96,11 @@ export function AppLayout({ children }: { children: ReactNode }): JSX.Element {
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
-      <Layout.Sider width={220} theme="light" style={{ borderRight: `1px solid ${token.colorBorderSecondary}` }}>
+      <Layout.Sider
+        width={220}
+        theme="light"
+        style={{ borderRight: `1px solid ${token.colorBorderSecondary}` }}
+      >
         <div style={{ padding: '18px 20px 10px' }}>
           <Typography.Title level={4} style={{ margin: 0, color: token.colorPrimary }}>
             BillWise

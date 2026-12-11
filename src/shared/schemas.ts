@@ -26,7 +26,10 @@ export const isoDate = z.string().refine(isIsoDate, 'Enter a valid date (YYYY-MM
 export const isoMonth = z.string().regex(ISO_MONTH_RE, 'Enter a valid month (YYYY-MM)')
 export const id = z.number().int().positive()
 export const idInput = z.object({ id })
-export const cents = z.number().int('Amount must be in whole cents').min(0, 'Amount cannot be negative')
+export const cents = z
+  .number()
+  .int('Amount must be in whole cents')
+  .min(0, 'Amount cannot be negative')
 export const positiveCents = cents.refine((v) => v > 0, 'Amount must be more than zero')
 export const pin = z.string().regex(/^\d{4,8}$/, 'PIN must be 4 to 8 digits')
 
@@ -138,7 +141,11 @@ type BillBase = z.infer<typeof billBase>
 
 const billRules = (b: BillBase, ctx: z.RefinementCtx): void => {
   if (b.dueDate < b.invoiceDate)
-    ctx.addIssue({ code: 'custom', message: 'Due date cannot be before the invoice date', path: ['dueDate'] })
+    ctx.addIssue({
+      code: 'custom',
+      message: 'Due date cannot be before the invoice date',
+      path: ['dueDate']
+    })
   if (b.receivedDate < b.invoiceDate)
     ctx.addIssue({
       code: 'custom',
@@ -146,7 +153,11 @@ const billRules = (b: BillBase, ctx: z.RefinementCtx): void => {
       path: ['receivedDate']
     })
   if (b.subtotal + b.taxAmount !== b.total)
-    ctx.addIssue({ code: 'custom', message: 'Total must equal amount before tax plus tax', path: ['total'] })
+    ctx.addIssue({
+      code: 'custom',
+      message: 'Total must equal amount before tax plus tax',
+      path: ['total']
+    })
 }
 
 export const billInput = billBase.extend({ id: id.optional() }).superRefine(billRules)
@@ -238,7 +249,11 @@ export const chequeStatusInput = z
   })
   .superRefine((c, ctx) => {
     if (c.status === 'bounced' && !c.reason)
-      ctx.addIssue({ code: 'custom', message: 'Give the reason the cheque bounced', path: ['reason'] })
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Give the reason the cheque bounced',
+        path: ['reason']
+      })
   })
 
 // ---------- Daily sales ----------

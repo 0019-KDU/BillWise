@@ -99,7 +99,13 @@ export function supplierStatement(supplierId: number, from: string, to: string):
     params
   )[0].v
 
-  const rows = all<{ date: string; kind: 'bill' | 'payment'; reference: string; description: string; amount: number }>(
+  const rows = all<{
+    date: string
+    kind: 'bill' | 'payment'
+    reference: string
+    description: string
+    amount: number
+  }>(
     `SELECT invoice_date AS date, 'bill' AS kind, invoice_no AS reference,
             'Bill, due ' || due_date AS description, total AS amount, 0 AS sortKey, id
      FROM bills WHERE supplier_id = @supplierId AND is_void = 0 AND invoice_date BETWEEN @from AND @to
@@ -119,7 +125,15 @@ export function supplierStatement(supplierId: number, from: string, to: string):
     const debit = r.kind === 'bill' ? r.amount : 0
     const credit = r.kind === 'payment' ? r.amount : 0
     balance += debit - credit
-    return { date: r.date, kind: r.kind, reference: r.reference, description: r.description, debit, credit, balance }
+    return {
+      date: r.date,
+      kind: r.kind,
+      reference: r.reference,
+      description: r.description,
+      debit,
+      credit,
+      balance
+    }
   })
 
   return { supplier, from, to, openingBalance: opening, lines, closingBalance: balance }

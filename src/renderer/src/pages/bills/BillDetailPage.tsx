@@ -1,5 +1,17 @@
 import { ArrowLeftOutlined, EditOutlined, PaperClipOutlined, StopOutlined } from '@ant-design/icons'
-import { Alert, App, Button, Card, Col, Descriptions, Result, Row, Space, Statistic, Typography } from 'antd'
+import {
+  Alert,
+  App,
+  Button,
+  Card,
+  Col,
+  Descriptions,
+  Result,
+  Row,
+  Space,
+  Statistic,
+  Typography
+} from 'antd'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api, errorMessage } from '../../api'
@@ -33,7 +45,14 @@ export function BillDetailPage(): JSX.Element {
     void payments.reload()
   }
 
-  if (bill.error) return <Result status="404" title="Bill not found" extra={<Button onClick={() => navigate('/bills')}>Back to bills</Button>} />
+  if (bill.error)
+    return (
+      <Result
+        status="404"
+        title="Bill not found"
+        extra={<Button onClick={() => navigate('/bills')}>Back to bills</Button>}
+      />
+    )
   const b = bill.data
   const canPay = isOwner && b && !b.isVoid && b.balance > 0
 
@@ -47,12 +66,23 @@ export function BillDetailPage(): JSX.Element {
             {b && <BillStatusTag status={b.status} />}
           </Space>
         }
-        subtitle={b && <Typography.Link onClick={() => navigate(`/suppliers/${b.supplierId}`)}>{b.supplierName}</Typography.Link>}
+        subtitle={
+          b && (
+            <Typography.Link onClick={() => navigate(`/suppliers/${b.supplierId}`)}>
+              {b.supplierName}
+            </Typography.Link>
+          )
+        }
         extra={
           b && (
             <>
               {b.attachmentPath && (
-                <Button icon={<PaperClipOutlined />} onClick={() => api.bills.openAttachment({ id }).catch((e) => message.error(errorMessage(e)))}>
+                <Button
+                  icon={<PaperClipOutlined />}
+                  onClick={() =>
+                    api.bills.openAttachment({ id }).catch((e) => message.error(errorMessage(e)))
+                  }
+                >
                   Open scan
                 </Button>
               )}
@@ -76,7 +106,13 @@ export function BillDetailPage(): JSX.Element {
         }
       />
       {b?.isVoid && (
-        <Alert type="warning" showIcon style={{ marginBottom: 16 }} message="This bill is void" description={b.voidReason} />
+        <Alert
+          type="warning"
+          showIcon
+          style={{ marginBottom: 16 }}
+          message="This bill is void"
+          description={b.voidReason}
+        />
       )}
       <Row gutter={16} style={{ marginBottom: 16 }}>
         <Col span={8}>
@@ -104,10 +140,14 @@ export function BillDetailPage(): JSX.Element {
           <Descriptions column={3}>
             <Descriptions.Item label="Invoice number">{b.invoiceNo}</Descriptions.Item>
             <Descriptions.Item label="Invoice date">{formatDate(b.invoiceDate)}</Descriptions.Item>
-            <Descriptions.Item label="Date received">{formatDate(b.receivedDate)}</Descriptions.Item>
+            <Descriptions.Item label="Date received">
+              {formatDate(b.receivedDate)}
+            </Descriptions.Item>
             <Descriptions.Item label="Due date">
               {formatDate(b.dueDate)}&nbsp;
-              <Typography.Text type={b.isOverdue ? 'danger' : 'secondary'}>{dueText(b)}</Typography.Text>
+              <Typography.Text type={b.isOverdue ? 'danger' : 'secondary'}>
+                {dueText(b)}
+              </Typography.Text>
             </Descriptions.Item>
             <Descriptions.Item label="Amount before tax">
               <Money value={b.subtotal} />
@@ -122,7 +162,12 @@ export function BillDetailPage(): JSX.Element {
         )}
       </Card>
       <Card title="Payment history">
-        <PaymentTable payments={payments.data} loading={payments.loading} hideBill onChanged={reloadAll} />
+        <PaymentTable
+          payments={payments.data}
+          loading={payments.loading}
+          hideBill
+          onChanged={reloadAll}
+        />
       </Card>
 
       <BillFormModal

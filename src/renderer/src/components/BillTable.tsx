@@ -20,10 +20,20 @@ export function dueText(bill: Bill): string {
   if (bill.isVoid || bill.balance <= 0) return ''
   const days = daysBetween(todayIso(), bill.dueDate)
   if (days === 0) return 'due today'
-  return days > 0 ? `in ${days} day${days === 1 ? '' : 's'}` : `${-days} day${days === -1 ? '' : 's'} late`
+  return days > 0
+    ? `in ${days} day${days === 1 ? '' : 's'}`
+    : `${-days} day${days === -1 ? '' : 's'} late`
 }
 
-export function BillTable({ bills, loading, hideSupplier, compact, onPay, extraColumns, pageSize = 20 }: Props): JSX.Element {
+export function BillTable({
+  bills,
+  loading,
+  hideSupplier,
+  compact,
+  onPay,
+  extraColumns,
+  pageSize = 20
+}: Props): JSX.Element {
   const navigate = useNavigate()
   const columns: ColumnsType<Bill> = [
     {
@@ -40,11 +50,17 @@ export function BillTable({ bills, loading, hideSupplier, compact, onPay, extraC
             title: 'Supplier',
             dataIndex: 'supplierName',
             render: (v: string, b: Bill) => (
-              <Typography.Link onClick={() => navigate(`/suppliers/${b.supplierId}`)}>{v}</Typography.Link>
+              <Typography.Link onClick={() => navigate(`/suppliers/${b.supplierId}`)}>
+                {v}
+              </Typography.Link>
             )
           }
         ]),
-    ...(compact ? [] : [{ title: 'Invoice date', dataIndex: 'invoiceDate', render: (v: string) => formatDate(v) }]),
+    ...(compact
+      ? []
+      : [
+          { title: 'Invoice date', dataIndex: 'invoiceDate', render: (v: string) => formatDate(v) }
+        ]),
     {
       title: 'Due date',
       dataIndex: 'dueDate',
@@ -61,8 +77,18 @@ export function BillTable({ bills, loading, hideSupplier, compact, onPay, extraC
     ...(compact
       ? []
       : [
-          { title: 'Total', dataIndex: 'total', align: 'right' as const, render: (v: number) => <Money value={v} /> },
-          { title: 'Paid', dataIndex: 'paidAmount', align: 'right' as const, render: (v: number) => <Money value={v} /> }
+          {
+            title: 'Total',
+            dataIndex: 'total',
+            align: 'right' as const,
+            render: (v: number) => <Money value={v} />
+          },
+          {
+            title: 'Paid',
+            dataIndex: 'paidAmount',
+            align: 'right' as const,
+            render: (v: number) => <Money value={v} />
+          }
         ]),
     {
       title: 'Balance',

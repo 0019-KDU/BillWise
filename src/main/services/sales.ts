@@ -17,12 +17,18 @@ const SALE_COLUMNS = `
 const mapSale = (r: DailySale): DailySale => ({ ...r, isLocked: Boolean(r.isLocked) })
 
 export function findSale(date: string): DailySale | null {
-  const row = get<DailySale>(`SELECT ${SALE_COLUMNS} FROM daily_sales WHERE sale_date = @date`, { date })
+  const row = get<DailySale>(`SELECT ${SALE_COLUMNS} FROM daily_sales WHERE sale_date = @date`, {
+    date
+  })
   return row ? mapSale(row) : null
 }
 
 export function isDayLocked(date: string): boolean {
-  return scalar('SELECT COALESCE(MAX(is_locked), 0) FROM daily_sales WHERE sale_date = @date', { date }) === 1
+  return (
+    scalar('SELECT COALESCE(MAX(is_locked), 0) FROM daily_sales WHERE sale_date = @date', {
+      date
+    }) === 1
+  )
 }
 
 /** Staff cannot change sales or expenses on a locked day. The owner can. */
@@ -57,7 +63,8 @@ export function dayView(date: string): DayView {
 
 /** One entry per day: saving a day that already has an entry updates it. */
 export function saveDailySale(input: DailySaleData, actor: SessionUser): DailySale {
-  if (input.saleDate > todayIso()) throw rule('Sales cannot be entered for a future date.', 'saleDate')
+  if (input.saleDate > todayIso())
+    throw rule('Sales cannot be entered for a future date.', 'saleDate')
   return inTransaction(() => {
     const existing = findSale(input.saleDate)
     if (existing?.isLocked && actor.role !== 'owner') {
@@ -102,11 +109,14 @@ export function saveDailySale(input: DailySaleData, actor: SessionUser): DailySa
       ).lastId
     }
     if (input.lock && !(existing?.isLocked ?? false)) {
-      run('UPDATE daily_sales SET is_locked = 1, locked_at = @now, locked_by = @userId WHERE id = @id', {
-        id,
-        now: new Date().toISOString(),
-        userId: actor.id
-      })
+      run(
+        'UPDATE daily_sales SET is_locked = 1, locked_at = @now, locked_by = @userId WHERE id = @id',
+        {
+          id,
+          now: new Date().toISOString(),
+          userId: actor.id
+        }
+      )
     }
     const after = findSale(input.saleDate)!
     audit(actor.id, existing ? 'update' : 'create', 'daily_sales', id, existing, after)
@@ -120,11 +130,14 @@ export function lockDay(date: string, userId: number): DailySale {
     const sale = findSale(date)
     if (!sale) throw notFound('Sales entry for this day')
     if (sale.isLocked) return sale
-    run('UPDATE daily_sales SET is_locked = 1, locked_at = @now, locked_by = @userId WHERE id = @id', {
-      id: sale.id,
-      now: new Date().toISOString(),
-      userId
-    })
+    run(
+      'UPDATE daily_sales SET is_locked = 1, locked_at = @now, locked_by = @userId WHERE id = @id',
+      {
+        id: sale.id,
+        now: new Date().toISOString(),
+        userId
+      }
+    )
     audit(userId, 'lock', 'daily_sales', sale.id)
     return findSale(date)!
   })
@@ -135,7 +148,9 @@ export function unlockDay(date: string, userId: number): DailySale {
     const sale = findSale(date)
     if (!sale) throw notFound('Sales entry for this day')
     if (!sale.isLocked) return sale
-    run('UPDATE daily_sales SET is_locked = 0, locked_at = NULL, locked_by = NULL WHERE id = @id', { id: sale.id })
+    run('UPDATE daily_sales SET is_locked = 0, locked_at = NULL, locked_by = NULL WHERE id = @id', {
+      id: sale.id
+    })
     audit(userId, 'unlock', 'daily_sales', sale.id)
     return findSale(date)!
   })

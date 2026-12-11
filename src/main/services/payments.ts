@@ -31,9 +31,10 @@ export function listPayments(input: PaymentListInput = {}): Payment[] {
     .when(f.billId, 'p.bill_id = @billId', { billId: f.billId })
     .when(f.method, 'p.method = @method', { method: f.method })
     .when(!f.includeReversed, 'p.is_reversed = 0')
-  return all<Payment>(`${PAYMENT_SELECT} ${where} ORDER BY p.payment_date DESC, p.id DESC`, where.params).map(
-    mapPayment
-  )
+  return all<Payment>(
+    `${PAYMENT_SELECT} ${where} ORDER BY p.payment_date DESC, p.id DESC`,
+    where.params
+  ).map(mapPayment)
 }
 
 export function getPayment(id: number): Payment {
@@ -139,7 +140,14 @@ export function reversePaymentInTx(
       chequeId: before.chequeId,
       today: todayIso()
     })
-    audit(userId, 'status', 'cheques', before.chequeId, { status: 'pending' }, { status: 'cancelled', reason })
+    audit(
+      userId,
+      'status',
+      'cheques',
+      before.chequeId,
+      { status: 'pending' },
+      { status: 'cancelled', reason }
+    )
   }
   refreshBillStatus(before.billId)
   const after = getPayment(id)

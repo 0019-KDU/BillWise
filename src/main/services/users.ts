@@ -28,8 +28,7 @@ function userCount(): number {
 
 function getUser(id: number): User {
   const row = getSqlite().prepare(`SELECT ${USER_COLUMNS} FROM users WHERE id = ?`).get(id) as
-    | User
-    | undefined
+    User | undefined
   if (!row) throw notFound('User')
   return mapUser(row)
 }
@@ -76,7 +75,9 @@ export function login(input: LoginInput): SessionUser {
     throw new AppError('UNAUTHENTICATED', `Too many wrong PINs. Try again in ${secs} seconds.`)
   }
   const row = getSqlite()
-    .prepare('SELECT id, username, role, pin_hash AS pinHash, is_active AS isActive FROM users WHERE username = ?')
+    .prepare(
+      'SELECT id, username, role, pin_hash AS pinHash, is_active AS isActive FROM users WHERE username = ?'
+    )
     .get(input.username) as (SessionUser & { pinHash: string; isActive: number }) | undefined
 
   if (!row || !row.isActive || !bcrypt.compareSync(input.pin, row.pinHash)) {
@@ -103,8 +104,7 @@ export function logout(): void {
 export function changePin(input: ChangePinInput, actor: SessionUser): void {
   const db = getSqlite()
   const row = db.prepare('SELECT pin_hash AS pinHash FROM users WHERE id = ?').get(actor.id) as
-    | { pinHash: string }
-    | undefined
+    { pinHash: string } | undefined
   if (!row || !bcrypt.compareSync(input.currentPin, row.pinHash)) {
     throw new AppError('VALIDATION', 'Your current PIN is wrong.', 'currentPin')
   }
@@ -119,7 +119,9 @@ export function changePin(input: ChangePinInput, actor: SessionUser): void {
 
 export function listUsers(): User[] {
   return (
-    getSqlite().prepare(`SELECT ${USER_COLUMNS} FROM users ORDER BY username COLLATE NOCASE`).all() as User[]
+    getSqlite()
+      .prepare(`SELECT ${USER_COLUMNS} FROM users ORDER BY username COLLATE NOCASE`)
+      .all() as User[]
   ).map(mapUser)
 }
 
@@ -137,7 +139,9 @@ export function createUser(input: UserCreateInput, actor: SessionUser): User {
 
 function activeOwnerCount(): number {
   return (
-    getSqlite().prepare(`SELECT COUNT(*) AS n FROM users WHERE role = 'owner' AND is_active = 1`).get() as {
+    getSqlite()
+      .prepare(`SELECT COUNT(*) AS n FROM users WHERE role = 'owner' AND is_active = 1`)
+      .get() as {
       n: number
     }
   ).n
@@ -153,7 +157,11 @@ export function updateUser(input: UserUpdateInput, actor: SessionUser): User {
     if (losesOwner && activeOwnerCount() <= 1) {
       throw rule('Keep at least one active owner account.')
     }
-    db.prepare('UPDATE users SET role = ?, is_active = ? WHERE id = ?').run(role, isActive ? 1 : 0, input.id)
+    db.prepare('UPDATE users SET role = ?, is_active = ? WHERE id = ?').run(
+      role,
+      isActive ? 1 : 0,
+      input.id
+    )
     if (input.pin) {
       db.prepare('UPDATE users SET pin_hash = ? WHERE id = ?').run(
         bcrypt.hashSync(input.pin, BCRYPT_ROUNDS),
@@ -161,7 +169,10 @@ export function updateUser(input: UserUpdateInput, actor: SessionUser): User {
       )
     }
     const after = getUser(input.id)
-    audit(actor.id, 'update', 'users', input.id, before, { ...after, pin: input.pin ? 'reset' : undefined })
+    audit(actor.id, 'update', 'users', input.id, before, {
+      ...after,
+      pin: input.pin ? 'reset' : undefined
+    })
     // If the signed-in user changed their own role, refresh the session.
     if (actor.id === after.id) setSessionUser(after.isActive ? toSession(after) : null)
     return after

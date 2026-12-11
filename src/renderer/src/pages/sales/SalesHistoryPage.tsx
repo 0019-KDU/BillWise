@@ -20,7 +20,8 @@ export function SalesHistoryPage(): JSX.Element {
   const [view, setView] = useState<'List' | 'Calendar'>('List')
   const { data, loading } = useQuery(() => api.sales.list({ month }), [month])
   const byDate = new Map((data ?? []).map((s) => [s.saleDate, s]))
-  const sum = (k: keyof DailySale): number => (data ?? []).reduce((s, d) => s + ((d[k] as number) ?? 0), 0)
+  const sum = (k: keyof DailySale): number =>
+    (data ?? []).reduce((s, d) => s + ((d[k] as number) ?? 0), 0)
   const open = (date: string): void => navigate(`/sales/day?date=${date}`)
 
   return (
@@ -35,7 +36,11 @@ export function SalesHistoryPage(): JSX.Element {
         extra={
           <Space>
             <MonthInput value={month} onChange={setMonth} />
-            <Segmented options={['List', 'Calendar']} value={view} onChange={(v) => setView(v as 'List' | 'Calendar')} />
+            <Segmented
+              options={['List', 'Calendar']}
+              value={view}
+              onChange={(v) => setView(v as 'List' | 'Calendar')}
+            />
           </Space>
         }
       />
@@ -64,8 +69,18 @@ export function SalesHistoryPage(): JSX.Element {
                 align: 'right' as const,
                 render: (v: number) => <Money value={v} noCurrency />
               })),
-              { title: 'Total', dataIndex: 'total', align: 'right', render: (v) => <Money value={v} strong noCurrency /> },
-              { title: 'Tax', dataIndex: 'taxAmount', align: 'right', render: (v) => <Money value={v} noCurrency /> },
+              {
+                title: 'Total',
+                dataIndex: 'total',
+                align: 'right',
+                render: (v) => <Money value={v} strong noCurrency />
+              },
+              {
+                title: 'Tax',
+                dataIndex: 'taxAmount',
+                align: 'right',
+                render: (v) => <Money value={v} noCurrency />
+              },
               { title: 'Bills', dataIndex: 'billCount', align: 'right' }
             ]}
             summary={() => (
@@ -92,14 +107,19 @@ export function SalesHistoryPage(): JSX.Element {
           <Calendar
             value={dayjs(`${month}-01`)}
             headerRender={() => null}
-            onSelect={(d, info) => info.source === 'date' && !d.isAfter(dayjs(), 'day') && open(d.format('YYYY-MM-DD'))}
+            onSelect={(d, info) =>
+              info.source === 'date' && !d.isAfter(dayjs(), 'day') && open(d.format('YYYY-MM-DD'))
+            }
             cellRender={(d, info) => {
               if (info.type !== 'date') return info.originNode
               const s = byDate.get(d.format('YYYY-MM-DD'))
               if (!s) return null
               return (
                 <Space direction="vertical" size={0}>
-                  <Badge status={s.isLocked ? 'default' : 'processing'} text={s.isLocked ? 'Locked' : 'Open'} />
+                  <Badge
+                    status={s.isLocked ? 'default' : 'processing'}
+                    text={s.isLocked ? 'Locked' : 'Open'}
+                  />
                   <Typography.Text strong>{money(s.total, false)}</Typography.Text>
                 </Space>
               )

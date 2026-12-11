@@ -1,5 +1,17 @@
 import { ArrowLeftOutlined, EditOutlined, FileTextOutlined, PlusOutlined } from '@ant-design/icons'
-import { Button, Card, Col, Descriptions, Result, Row, Space, Statistic, Table, Tabs, Tag } from 'antd'
+import {
+  Button,
+  Card,
+  Col,
+  Descriptions,
+  Result,
+  Row,
+  Space,
+  Statistic,
+  Table,
+  Tabs,
+  Tag
+} from 'antd'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api } from '../../api'
@@ -28,7 +40,10 @@ export function SupplierDetailPage(): JSX.Element {
 
   const supplier = useQuery(() => api.suppliers.get({ id }), [id])
   const bills = useQuery(() => api.bills.list({ supplierId: id, includeVoid: true }), [id])
-  const payments = useQuery(() => api.payments.list({ supplierId: id, includeReversed: true }), [id])
+  const payments = useQuery(
+    () => api.payments.list({ supplierId: id, includeReversed: true }),
+    [id]
+  )
   const cheques = useQuery(() => api.cheques.list({ supplierId: id }), [id])
   const reloadAll = (): void => {
     void supplier.reload()
@@ -45,7 +60,11 @@ export function SupplierDetailPage(): JSX.Element {
       <PageHeader
         title={
           <Space>
-            <Button type="text" icon={<ArrowLeftOutlined />} onClick={() => navigate('/suppliers')} />
+            <Button
+              type="text"
+              icon={<ArrowLeftOutlined />}
+              onClick={() => navigate('/suppliers')}
+            />
             {s?.name}
             {s && !s.isActive && <Tag>Inactive</Tag>}
           </Space>
@@ -53,7 +72,10 @@ export function SupplierDetailPage(): JSX.Element {
         extra={
           <>
             {isOwner && (
-              <Button icon={<FileTextOutlined />} onClick={() => navigate(`/reports?tab=statement&supplierId=${id}`)}>
+              <Button
+                icon={<FileTextOutlined />}
+                onClick={() => navigate(`/reports?tab=statement&supplierId=${id}`)}
+              >
                 Statement
               </Button>
             )}
@@ -62,7 +84,12 @@ export function SupplierDetailPage(): JSX.Element {
                 Edit
               </Button>
             )}
-            <Button type="primary" icon={<PlusOutlined />} onClick={() => setAddingBill(true)} disabled={!s?.isActive}>
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => setAddingBill(true)}
+              disabled={!s?.isActive}
+            >
               Add bill
             </Button>
           </>
@@ -76,7 +103,11 @@ export function SupplierDetailPage(): JSX.Element {
         </Col>
         <Col span={8}>
           <Card loading={supplier.loading}>
-            <Statistic title="Overdue" value={money(s?.overdue)} valueStyle={{ color: s?.overdue ? '#cf1322' : undefined }} />
+            <Statistic
+              title="Overdue"
+              value={money(s?.overdue)}
+              valueStyle={{ color: s?.overdue ? '#cf1322' : undefined }}
+            />
           </Card>
         </Col>
         <Col span={8}>
@@ -104,13 +135,24 @@ export function SupplierDetailPage(): JSX.Element {
               key: 'bills',
               label: `Bills (${bills.data?.length ?? 0})`,
               children: (
-                <BillTable bills={bills.data} loading={bills.loading} hideSupplier onPay={isOwner ? (b) => setPaying(b.id) : undefined} />
+                <BillTable
+                  bills={bills.data}
+                  loading={bills.loading}
+                  hideSupplier
+                  onPay={isOwner ? (b) => setPaying(b.id) : undefined}
+                />
               )
             },
             {
               key: 'payments',
               label: `Payments (${payments.data?.length ?? 0})`,
-              children: <PaymentTable payments={payments.data} loading={payments.loading} onChanged={reloadAll} />
+              children: (
+                <PaymentTable
+                  payments={payments.data}
+                  loading={payments.loading}
+                  onChanged={reloadAll}
+                />
+              )
             },
             {
               key: 'cheques',
@@ -126,8 +168,17 @@ export function SupplierDetailPage(): JSX.Element {
                     { title: 'Bank', dataIndex: 'bank' },
                     { title: 'Cheque date', dataIndex: 'chequeDate', render: (v) => formatDate(v) },
                     { title: 'Invoice', dataIndex: 'invoiceNo' },
-                    { title: 'Amount', dataIndex: 'amount', align: 'right', render: (v) => <Money value={v} /> },
-                    { title: 'Status', dataIndex: 'status', render: (v) => <ChequeStatusTag status={v} /> }
+                    {
+                      title: 'Amount',
+                      dataIndex: 'amount',
+                      align: 'right',
+                      render: (v) => <Money value={v} />
+                    },
+                    {
+                      title: 'Status',
+                      dataIndex: 'status',
+                      render: (v) => <ChequeStatusTag status={v} />
+                    }
                   ]}
                 />
               )

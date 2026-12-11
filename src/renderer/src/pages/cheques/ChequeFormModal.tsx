@@ -17,11 +17,18 @@ interface Props {
   onSaved: (cheque: Cheque) => void
 }
 
-export function ChequeFormModal({ open, cheque, direction: initialDirection, onClose, onSaved }: Props): JSX.Element {
+export function ChequeFormModal({
+  open,
+  cheque,
+  direction: initialDirection,
+  onClose,
+  onSaved
+}: Props): JSX.Element {
   const [form] = Form.useForm()
   const { message } = App.useApp()
   const [busy, setBusy] = useState(false)
-  const direction = (Form.useWatch('direction', form) as ChequeDirection | undefined) ?? initialDirection
+  const direction =
+    (Form.useWatch('direction', form) as ChequeDirection | undefined) ?? initialDirection
 
   useEffect(() => {
     if (!open) return
@@ -119,12 +126,22 @@ export function ChequeFormModal({ open, cheque, direction: initialDirection, onC
             </Form.Item>
           </Col>
           <Col span={8}>
-            <Form.Item name="chequeDate" label="Cheque date" rules={[{ required: true }]} extra="Post-dated is fine">
+            <Form.Item
+              name="chequeDate"
+              label="Cheque date"
+              rules={[{ required: true }]}
+              extra="Post-dated is fine"
+            >
               <DateInput />
             </Form.Item>
           </Col>
           <Col span={8}>
-            <Form.Item name="amount" label="Amount" rules={[{ required: true }]} extra={linked ? 'Linked to a payment' : undefined}>
+            <Form.Item
+              name="amount"
+              label="Amount"
+              rules={[{ required: true }]}
+              extra={linked ? 'Linked to a payment' : undefined}
+            >
               <MoneyInput disabled={linked} />
             </Form.Item>
           </Col>

@@ -49,7 +49,11 @@ export function getSettings(): AppSettings {
   return out
 }
 
-export function setSetting<K extends SettingKey>(key: K, value: AppSettings[K], userId: number | null): void {
+export function setSetting<K extends SettingKey>(
+  key: K,
+  value: AppSettings[K],
+  userId: number | null
+): void {
   getSqlite()
     .prepare(
       `INSERT INTO settings (key, value, created_by) VALUES (?, ?, ?)
@@ -80,7 +84,12 @@ export function logoDataUrl(): string | null {
   const full = join(app.getPath('userData'), logoPath)
   if (!existsSync(full)) return null
   const ext = extname(full).slice(1).toLowerCase()
-  const mime = ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' : ext === 'svg' ? 'image/svg+xml' : `image/${ext}`
+  const mime =
+    ext === 'jpg' || ext === 'jpeg'
+      ? 'image/jpeg'
+      : ext === 'svg'
+        ? 'image/svg+xml'
+        : `image/${ext}`
   return `data:${mime};base64,${readFileSync(full).toString('base64')}`
 }
 
@@ -108,8 +117,7 @@ export function taxRateOn(date: string): TaxRate | null {
 
 function getTaxRate(id: number): TaxRate {
   const row = getSqlite().prepare(`SELECT ${TAX_COLUMNS} FROM tax_rates WHERE id = ?`).get(id) as
-    | TaxRate
-    | undefined
+    TaxRate | undefined
   if (!row) throw notFound('Tax rate')
   return row
 }
@@ -119,18 +127,17 @@ export function saveTaxRate(input: TaxRateInput, userId: number): TaxRate {
   return db.transaction(() => {
     if (input.id) {
       const before = getTaxRate(input.id)
-      db.prepare('UPDATE tax_rates SET name = ?, rate_percent = ?, effective_from = ? WHERE id = ?').run(
-        input.name,
-        input.ratePercent,
-        input.effectiveFrom,
-        input.id
-      )
+      db.prepare(
+        'UPDATE tax_rates SET name = ?, rate_percent = ?, effective_from = ? WHERE id = ?'
+      ).run(input.name, input.ratePercent, input.effectiveFrom, input.id)
       const after = getTaxRate(input.id)
       audit(userId, 'update', 'tax_rates', input.id, before, after)
       return after
     }
     const info = db
-      .prepare('INSERT INTO tax_rates (name, rate_percent, effective_from, created_by) VALUES (?, ?, ?, ?)')
+      .prepare(
+        'INSERT INTO tax_rates (name, rate_percent, effective_from, created_by) VALUES (?, ?, ?, ?)'
+      )
       .run(input.name, input.ratePercent, input.effectiveFrom, userId)
     const created = getTaxRate(Number(info.lastInsertRowid))
     audit(userId, 'create', 'tax_rates', created.id, null, created)
@@ -152,7 +159,10 @@ export function deleteTaxRate(id: number, userId: number): void {
 const CAT_COLUMNS = `id, name, is_active AS isActive, created_at AS createdAt,
   updated_at AS updatedAt, created_by AS createdBy`
 
-const mapCategory = (r: ExpenseCategory): ExpenseCategory => ({ ...r, isActive: Boolean(r.isActive) })
+const mapCategory = (r: ExpenseCategory): ExpenseCategory => ({
+  ...r,
+  isActive: Boolean(r.isActive)
+})
 
 export function listCategories(includeInactive = false): ExpenseCategory[] {
   const rows = getSqlite()
@@ -197,7 +207,8 @@ export function saveCategory(input: CategoryInput, userId: number): ExpenseCateg
 
 export function assertCategoryUsable(id: number): void {
   const cat = getCategory(id)
-  if (!cat.isActive) throw new AppError('BUSINESS_RULE', 'This expense category is turned off.', 'categoryId')
+  if (!cat.isActive)
+    throw new AppError('BUSINESS_RULE', 'This expense category is turned off.', 'categoryId')
 }
 
 export function assertPaymentMethodAllowed(method: string): void {

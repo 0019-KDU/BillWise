@@ -17,7 +17,13 @@ interface MoneyInputProps {
   allowEmpty?: boolean
 }
 
-export function MoneyInput({ value, onChange, disabled, placeholder, autoFocus }: MoneyInputProps): JSX.Element {
+export function MoneyInput({
+  value,
+  onChange,
+  disabled,
+  placeholder,
+  autoFocus
+}: MoneyInputProps): JSX.Element {
   const { currency } = useSettings()
   return (
     <InputNumber<number>
@@ -30,7 +36,11 @@ export function MoneyInput({ value, onChange, disabled, placeholder, autoFocus }
       disabled={disabled}
       autoFocus={autoFocus}
       value={value === null || value === undefined ? null : fromCents(value)}
-      formatter={(v) => (v === undefined || v === null || `${v}` === '' ? '' : `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ','))}
+      formatter={(v) =>
+        v === undefined || v === null || `${v}` === ''
+          ? ''
+          : `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+      }
       parser={(v) => Number((v ?? '').replace(/,/g, '')) as number}
       onChange={(v) => onChange?.(v === null || v === undefined ? null : toCents(v))}
     />
@@ -45,7 +55,13 @@ interface DateInputProps {
   disabledDate?: (d: Dayjs) => boolean
 }
 
-export function DateInput({ value, onChange, disabled, allowClear = false, disabledDate }: DateInputProps): JSX.Element {
+export function DateInput({
+  value,
+  onChange,
+  disabled,
+  allowClear = false,
+  disabledDate
+}: DateInputProps): JSX.Element {
   return (
     <DatePicker
       style={{ width: '100%' }}
@@ -88,7 +104,8 @@ export function DateRangeInput({ value, onChange }: RangeInputProps): JSX.Elemen
       allowClear={false}
       value={[dayjs(value.from), dayjs(value.to)]}
       onChange={(r) => {
-        if (r && r[0] && r[1]) onChange({ from: r[0].format('YYYY-MM-DD'), to: r[1].format('YYYY-MM-DD') })
+        if (r && r[0] && r[1])
+          onChange({ from: r[0].format('YYYY-MM-DD'), to: r[1].format('YYYY-MM-DD') })
       }}
     />
   )

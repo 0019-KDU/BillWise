@@ -1,5 +1,16 @@
 import { PlusOutlined } from '@ant-design/icons'
-import { Button, Card, DatePicker, Select, Space, Statistic, Table, Tabs, Tooltip, Typography } from 'antd'
+import {
+  Button,
+  Card,
+  DatePicker,
+  Select,
+  Space,
+  Statistic,
+  Table,
+  Tabs,
+  Tooltip,
+  Typography
+} from 'antd'
 import dayjs from 'dayjs'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -83,7 +94,9 @@ export function ChequesPage(): JSX.Element {
             style={{ width: 160 }}
             value={status}
             onChange={setStatus}
-            options={CHEQUE_STATUSES.filter((s) => direction === 'received' || s !== 'deposited').map((s) => ({
+            options={CHEQUE_STATUSES.filter(
+              (s) => direction === 'received' || s !== 'deposited'
+            ).map((s) => ({
               value: s,
               label: CHEQUE_STATUS_LABELS[s]
             }))}
@@ -93,7 +106,11 @@ export function ChequesPage(): JSX.Element {
             format="DD/MM/YYYY"
             value={range ? [dayjs(range.from), dayjs(range.to)] : null}
             onChange={(r) =>
-              setRange(r?.[0] && r[1] ? { from: r[0].format('YYYY-MM-DD'), to: r[1].format('YYYY-MM-DD') } : null)
+              setRange(
+                r?.[0] && r[1]
+                  ? { from: r[0].format('YYYY-MM-DD'), to: r[1].format('YYYY-MM-DD') }
+                  : null
+              )
             }
           />
         </Space>
@@ -105,7 +122,11 @@ export function ChequesPage(): JSX.Element {
           columns={[
             { title: 'Cheque no.', dataIndex: 'chequeNo' },
             { title: direction === 'received' ? 'Customer' : 'Payee', dataIndex: 'partyName' },
-            { title: 'Bank', key: 'bank', render: (_, c) => [c.bank, c.branch].filter(Boolean).join(', ') },
+            {
+              title: 'Bank',
+              key: 'bank',
+              render: (_, c) => [c.bank, c.branch].filter(Boolean).join(', ')
+            },
             {
               title: 'Cheque date',
               dataIndex: 'chequeDate',
@@ -127,11 +148,26 @@ export function ChequesPage(): JSX.Element {
                     title: 'For invoice',
                     dataIndex: 'invoiceNo',
                     render: (v: string | null, c: Cheque) =>
-                      v ? <Typography.Link onClick={() => navigate(`/bills/${c.billId}`)}>{v}</Typography.Link> : null
+                      v ? (
+                        <Typography.Link onClick={() => navigate(`/bills/${c.billId}`)}>
+                          {v}
+                        </Typography.Link>
+                      ) : null
                   }
                 ]
-              : [{ title: 'Received', dataIndex: 'receivedDate', render: (v: string | null) => formatDate(v) }]),
-            { title: 'Amount', dataIndex: 'amount', align: 'right', render: (v) => <Money value={v} strong /> },
+              : [
+                  {
+                    title: 'Received',
+                    dataIndex: 'receivedDate',
+                    render: (v: string | null) => formatDate(v)
+                  }
+                ]),
+            {
+              title: 'Amount',
+              dataIndex: 'amount',
+              align: 'right',
+              render: (v) => <Money value={v} strong />
+            },
             {
               title: 'Status',
               dataIndex: 'status',
@@ -158,7 +194,9 @@ export function ChequesPage(): JSX.Element {
                             key={next}
                             size="small"
                             danger={next === 'bounced' || next === 'cancelled'}
-                            type={next === 'cleared' || next === 'deposited' ? 'primary' : 'default'}
+                            type={
+                              next === 'cleared' || next === 'deposited' ? 'primary' : 'default'
+                            }
                             onClick={() => setChanging({ cheque: c, status: next })}
                           >
                             {ACTION_LABEL[next]}

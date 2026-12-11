@@ -70,7 +70,15 @@ export function EndOfDayPage(): JSX.Element {
   useEffect(() => {
     form.resetFields()
     if (sale) form.setFieldsValue({ ...sale, notes: sale.notes ?? undefined })
-    else form.setFieldsValue({ cash: 0, card: 0, bankTransfer: 0, cheque: 0, credit: 0, taxAmount: null })
+    else
+      form.setFieldsValue({
+        cash: 0,
+        card: 0,
+        bankTransfer: 0,
+        cheque: 0,
+        credit: 0,
+        taxAmount: null
+      })
   }, [sale, form])
 
   const calcTax = (): void => {
@@ -123,7 +131,11 @@ export function EndOfDayPage(): JSX.Element {
     <>
       <PageHeader
         title="End of day"
-        subtitle={sale ? 'This day already has an entry: you are editing it.' : 'Enter today’s totals at closing time.'}
+        subtitle={
+          sale
+            ? 'This day already has an entry: you are editing it.'
+            : 'Enter today’s totals at closing time.'
+        }
         extra={
           <DatePicker
             allowClear={false}
@@ -140,7 +152,11 @@ export function EndOfDayPage(): JSX.Element {
           showIcon
           icon={<LockOutlined />}
           style={{ marginBottom: 16 }}
-          message={isOwner ? 'This day is locked. Staff cannot change it. You can still edit or unlock it.' : 'This day is locked. Ask the owner to unlock it.'}
+          message={
+            isOwner
+              ? 'This day is locked. Staff cannot change it. You can still edit or unlock it.'
+              : 'This day is locked. Ask the owner to unlock it.'
+          }
         />
       )}
       <Row gutter={16}>
@@ -154,7 +170,13 @@ export function EndOfDayPage(): JSX.Element {
             }
             loading={day.loading}
           >
-            <Form form={form} layout="horizontal" labelCol={{ span: 8 }} wrapperCol={{ span: 14 }} disabled={readOnly}>
+            <Form
+              form={form}
+              layout="horizontal"
+              labelCol={{ span: 8 }}
+              wrapperCol={{ span: 14 }}
+              disabled={readOnly}
+            >
               {SALES_CHANNELS.map((c) => (
                 <Form.Item key={c} name={c} label={`${SALES_CHANNEL_LABELS[c]} sales`}>
                   <MoneyInput />
@@ -191,10 +213,16 @@ export function EndOfDayPage(): JSX.Element {
               {sale && (locked ? isOwner : true) && (
                 <Popconfirm
                   title={locked ? 'Unlock this day?' : 'Lock this day?'}
-                  description={locked ? 'Staff will be able to change it again.' : 'Staff will not be able to change it.'}
+                  description={
+                    locked
+                      ? 'Staff will be able to change it again.'
+                      : 'Staff will not be able to change it.'
+                  }
                   onConfirm={toggleLock}
                 >
-                  <Button icon={locked ? <UnlockOutlined /> : <LockOutlined />}>{locked ? 'Unlock day' : 'Lock day'}</Button>
+                  <Button icon={locked ? <UnlockOutlined /> : <LockOutlined />}>
+                    {locked ? 'Unlock day' : 'Lock day'}
+                  </Button>
                 </Popconfirm>
               )}
               {!readOnly && (
@@ -203,7 +231,12 @@ export function EndOfDayPage(): JSX.Element {
                     Save
                   </Button>
                   {!locked && (
-                    <Button type="primary" loading={busy} icon={<LockOutlined />} onClick={() => save(true)}>
+                    <Button
+                      type="primary"
+                      loading={busy}
+                      icon={<LockOutlined />}
+                      onClick={() => save(true)}
+                    >
                       Save and lock
                     </Button>
                   )}
@@ -233,19 +266,32 @@ export function EndOfDayPage(): JSX.Element {
               columns={[
                 { title: 'Category', dataIndex: 'categoryName' },
                 { title: 'Description', dataIndex: 'description', ellipsis: true },
-                { title: 'Amount', dataIndex: 'amount', align: 'right', render: (x) => <Money value={x} noCurrency /> }
+                {
+                  title: 'Amount',
+                  dataIndex: 'amount',
+                  align: 'right',
+                  render: (x) => <Money value={x} noCurrency />
+                }
               ]}
             />
           </Card>
           <Card title="Day summary" style={{ marginTop: 16 }}>
             <Statistic title="Total sales" value={0} formatter={() => <Money value={total} />} />
-            <Statistic title="Total expenses" value={0} formatter={() => <Money value={-expenseTotal} />} />
+            <Statistic
+              title="Total expenses"
+              value={0}
+              formatter={() => <Money value={-expenseTotal} />}
+            />
             <Divider style={{ margin: '12px 0' }} />
             <Statistic
               title="Net for the day"
               value={0}
               formatter={() => (
-                <Typography.Title level={3} style={{ margin: 0 }} type={total - expenseTotal < 0 ? 'danger' : 'success'}>
+                <Typography.Title
+                  level={3}
+                  style={{ margin: 0 }}
+                  type={total - expenseTotal < 0 ? 'danger' : 'success'}
+                >
                   <Money value={total - expenseTotal} />
                 </Typography.Title>
               )}

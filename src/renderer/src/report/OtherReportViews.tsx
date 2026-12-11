@@ -6,14 +6,28 @@ import type { Bill, Cheque, ProfitAndLoss, SupplierStatement } from '@shared/typ
 
 const period = (from: string, to: string): string => `${formatDate(from)} to ${formatDate(to)}`
 
-export function SupplierStatementView({ shop, data }: { shop: ShopInfo; data: SupplierStatement }): JSX.Element {
+export function SupplierStatementView({
+  shop,
+  data
+}: {
+  shop: ShopInfo
+  data: SupplierStatement
+}): JSX.Element {
   const s = data.supplier
   return (
     <div className="report">
       <ReportHeader shop={shop} title="Supplier statement" period={period(data.from, data.to)} />
       <Section title={s.name}>
         <div className="muted">
-          {[s.contactPerson, s.phone, s.email, s.address, s.taxRegNo && `Tax reg. no: ${s.taxRegNo}`].filter(Boolean).join(' · ')}
+          {[
+            s.contactPerson,
+            s.phone,
+            s.email,
+            s.address,
+            s.taxRegNo && `Tax reg. no: ${s.taxRegNo}`
+          ]
+            .filter(Boolean)
+            .join(' · ')}
         </div>
       </Section>
       <Section title="Bills and payments">
@@ -71,8 +85,14 @@ export function OutstandingView({ shop, bills }: { shop: ShopInfo; bills: Bill[]
         <SummaryGrid
           items={[
             { label: 'Total unpaid', value: sumCents(bills.map((b) => b.balance)) },
-            { label: 'Overdue', value: sumCents(bills.filter((b) => b.isOverdue).map((b) => b.balance)) },
-            { label: 'Not yet due', value: sumCents(bills.filter((b) => !b.isOverdue).map((b) => b.balance)) }
+            {
+              label: 'Overdue',
+              value: sumCents(bills.filter((b) => b.isOverdue).map((b) => b.balance))
+            },
+            {
+              label: 'Not yet due',
+              value: sumCents(bills.filter((b) => !b.isOverdue).map((b) => b.balance))
+            }
           ]}
         />
       </Section>
@@ -97,7 +117,9 @@ export function OutstandingView({ shop, bills }: { shop: ShopInfo; bills: Bill[]
                 return (
                   <tr key={b.id}>
                     <td>{formatDate(b.dueDate)}</td>
-                    <td className={days < 0 ? 'neg' : ''}>{days < 0 ? `${-days} late` : days === 0 ? 'today' : `in ${days}`}</td>
+                    <td className={days < 0 ? 'neg' : ''}>
+                      {days < 0 ? `${-days} late` : days === 0 ? 'today' : `in ${days}`}
+                    </td>
                     <td>{b.supplierName}</td>
                     <td>{b.invoiceNo}</td>
                     <td>{BILL_STATUS_LABELS[b.status]}</td>
@@ -123,7 +145,17 @@ export function OutstandingView({ shop, bills }: { shop: ShopInfo; bills: Bill[]
   )
 }
 
-export function ChequeRegisterView({ shop, cheques, from, to }: { shop: ShopInfo; cheques: Cheque[]; from: string; to: string }): JSX.Element {
+export function ChequeRegisterView({
+  shop,
+  cheques,
+  from,
+  to
+}: {
+  shop: ShopInfo
+  cheques: Cheque[]
+  from: string
+  to: string
+}): JSX.Element {
   const table = (list: Cheque[], party: string): JSX.Element =>
     list.length ? (
       <table>
@@ -149,7 +181,9 @@ export function ChequeRegisterView({ shop, cheques, from, to }: { shop: ShopInfo
                 {CHEQUE_STATUS_LABELS[c.status]}
                 {c.bounceReason ? ` (${c.bounceReason})` : ''}
               </td>
-              <td>{formatDate(c.clearedDate ?? c.bouncedDate ?? c.depositedDate ?? c.cancelledDate)}</td>
+              <td>
+                {formatDate(c.clearedDate ?? c.bouncedDate ?? c.depositedDate ?? c.cancelledDate)}
+              </td>
               <Num value={c.amount} />
             </tr>
           ))}
@@ -167,13 +201,29 @@ export function ChequeRegisterView({ shop, cheques, from, to }: { shop: ShopInfo
   return (
     <div className="report">
       <ReportHeader shop={shop} title="Cheque register" period={period(from, to)} />
-      <Section title="Received cheques">{table(cheques.filter((c) => c.direction === 'received'), 'Customer')}</Section>
-      <Section title="Issued cheques">{table(cheques.filter((c) => c.direction === 'issued'), 'Payee')}</Section>
+      <Section title="Received cheques">
+        {table(
+          cheques.filter((c) => c.direction === 'received'),
+          'Customer'
+        )}
+      </Section>
+      <Section title="Issued cheques">
+        {table(
+          cheques.filter((c) => c.direction === 'issued'),
+          'Payee'
+        )}
+      </Section>
     </div>
   )
 }
 
-export function ProfitLossView({ shop, data }: { shop: ShopInfo; data: ProfitAndLoss }): JSX.Element {
+export function ProfitLossView({
+  shop,
+  data
+}: {
+  shop: ShopInfo
+  data: ProfitAndLoss
+}): JSX.Element {
   const row = (label: string, value: number, strong = false): JSX.Element => (
     <tr style={strong ? { fontWeight: 700 } : undefined}>
       <td>{label}</td>
@@ -217,7 +267,10 @@ export function ProfitLossView({ shop, data }: { shop: ShopInfo; data: ProfitAnd
             { label: data.netProfit >= 0 ? 'Net profit' : 'Net loss', value: data.netProfit }
           ]}
         />
-        <p className="muted">Purchases are counted by invoice date. For the income tax return, check the figures with your accountant.</p>
+        <p className="muted">
+          Purchases are counted by invoice date. For the income tax return, check the figures with
+          your accountant.
+        </p>
       </Section>
     </div>
   )

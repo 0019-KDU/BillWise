@@ -1,11 +1,23 @@
 import { Empty, Num, ReportHeader, Section, SummaryGrid, useMoneyText } from './ReportParts'
-import { BILL_STATUS_LABELS, CHEQUE_STATUS_LABELS, PAYMENT_METHOD_LABELS, SALES_CHANNELS, SALES_CHANNEL_LABELS } from '@shared/constants'
+import {
+  BILL_STATUS_LABELS,
+  CHEQUE_STATUS_LABELS,
+  PAYMENT_METHOD_LABELS,
+  SALES_CHANNELS,
+  SALES_CHANNEL_LABELS
+} from '@shared/constants'
 import { formatDate, monthLabel } from '@shared/dates'
 import { sumCents } from '@shared/money'
 import type { Cheque, MonthlyReport } from '@shared/types'
 import { useSettings } from '../context/SettingsContext'
 
-function ChequeTable({ cheques, partyLabel }: { cheques: Cheque[]; partyLabel: string }): JSX.Element {
+function ChequeTable({
+  cheques,
+  partyLabel
+}: {
+  cheques: Cheque[]
+  partyLabel: string
+}): JSX.Element {
   if (!cheques.length) return <Empty text="None this month." />
   return (
     <table>
@@ -53,8 +65,15 @@ export function MonthlyReportView({ data }: { data: MonthlyReport }): JSX.Elemen
 
   return (
     <div className="report">
-      <ReportHeader shop={data.shop} title="Monthly report" period={monthLabel(data.month)} generatedAt={data.generatedAt} />
-      <div className="muted" style={{ marginBottom: 6 }}>All amounts in {currency}.</div>
+      <ReportHeader
+        shop={data.shop}
+        title="Monthly report"
+        period={monthLabel(data.month)}
+        generatedAt={data.generatedAt}
+      />
+      <div className="muted" style={{ marginBottom: 6 }}>
+        All amounts in {currency}.
+      </div>
 
       <Section title="1. Summary">
         <SummaryGrid

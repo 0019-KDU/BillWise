@@ -41,17 +41,28 @@ export function PaymentTable({ payments, loading, hideBill, onChanged }: Props):
                   title: 'Invoice',
                   dataIndex: 'invoiceNo',
                   render: (v: string, p: Payment) => (
-                    <Typography.Link onClick={() => navigate(`/bills/${p.billId}`)}>{v}</Typography.Link>
+                    <Typography.Link onClick={() => navigate(`/bills/${p.billId}`)}>
+                      {v}
+                    </Typography.Link>
                   )
                 }
               ]),
-          { title: 'Method', dataIndex: 'method', render: (m: Payment['method']) => PAYMENT_METHOD_LABELS[m] },
+          {
+            title: 'Method',
+            dataIndex: 'method',
+            render: (m: Payment['method']) => PAYMENT_METHOD_LABELS[m]
+          },
           {
             title: 'Cheque / ref',
             key: 'ref',
             render: (_, p) => (p.chequeNo ? `${p.chequeNo} (${p.chequeBank})` : p.referenceNo)
           },
-          { title: 'Amount', dataIndex: 'amount', align: 'right', render: (v) => <Money value={v} strong /> },
+          {
+            title: 'Amount',
+            dataIndex: 'amount',
+            align: 'right',
+            render: (v) => <Money value={v} strong />
+          },
           {
             title: '',
             key: 'state',

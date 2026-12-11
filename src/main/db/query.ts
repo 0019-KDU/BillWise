@@ -33,7 +33,8 @@ export class Where {
   }
 
   when(test: unknown, condition: string, params: Params = {}): this {
-    if (test !== undefined && test !== null && test !== '' && test !== false) this.add(condition, params)
+    if (test !== undefined && test !== null && test !== '' && test !== false)
+      this.add(condition, params)
     return this
   }
 

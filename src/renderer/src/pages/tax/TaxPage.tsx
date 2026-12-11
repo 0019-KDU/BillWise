@@ -43,7 +43,9 @@ function MonthlyTax(): JSX.Element {
         <Col span={8}>
           <Card loading={loading}>
             <Statistic
-              title={(data?.payable ?? 0) >= 0 ? 'Tax payable' : 'Tax credit (input exceeds output)'}
+              title={
+                (data?.payable ?? 0) >= 0 ? 'Tax payable' : 'Tax credit (input exceeds output)'
+              }
               value={money(Math.abs(data?.payable ?? 0))}
               valueStyle={{ color: (data?.payable ?? 0) > 0 ? '#cf1322' : '#389e0d' }}
             />
@@ -65,8 +67,18 @@ function MonthlyTax(): JSX.Element {
                   pagination={false}
                   columns={[
                     { title: 'Date', dataIndex: 'saleDate', render: (v) => formatDate(v) },
-                    { title: 'Total sales', dataIndex: 'total', align: 'right', render: (v) => <Money value={v} /> },
-                    { title: 'Tax', dataIndex: 'taxAmount', align: 'right', render: (v) => <Money value={v} strong /> }
+                    {
+                      title: 'Total sales',
+                      dataIndex: 'total',
+                      align: 'right',
+                      render: (v) => <Money value={v} />
+                    },
+                    {
+                      title: 'Tax',
+                      dataIndex: 'taxAmount',
+                      align: 'right',
+                      render: (v) => <Money value={v} strong />
+                    }
                   ]}
                 />
               )
@@ -82,12 +94,31 @@ function MonthlyTax(): JSX.Element {
                   dataSource={data?.bills}
                   pagination={false}
                   columns={[
-                    { title: 'Invoice date', dataIndex: 'invoiceDate', render: (v) => formatDate(v) },
+                    {
+                      title: 'Invoice date',
+                      dataIndex: 'invoiceDate',
+                      render: (v) => formatDate(v)
+                    },
                     { title: 'Supplier', dataIndex: 'supplierName' },
                     { title: 'Invoice', dataIndex: 'invoiceNo' },
-                    { title: 'Before tax', dataIndex: 'subtotal', align: 'right', render: (v) => <Money value={v} /> },
-                    { title: 'Tax', dataIndex: 'taxAmount', align: 'right', render: (v) => <Money value={v} strong /> },
-                    { title: 'Total', dataIndex: 'total', align: 'right', render: (v) => <Money value={v} /> }
+                    {
+                      title: 'Before tax',
+                      dataIndex: 'subtotal',
+                      align: 'right',
+                      render: (v) => <Money value={v} />
+                    },
+                    {
+                      title: 'Tax',
+                      dataIndex: 'taxAmount',
+                      align: 'right',
+                      render: (v) => <Money value={v} strong />
+                    },
+                    {
+                      title: 'Total',
+                      dataIndex: 'total',
+                      align: 'right',
+                      render: (v) => <Money value={v} />
+                    }
                   ]}
                 />
               )
@@ -120,18 +151,25 @@ function IncomeSummary(): JSX.Element {
   const { money } = useSettings()
   const [year, setYear] = useState(new Date().getFullYear())
   const { data, loading } = useQuery(() => api.tax.income({ year }), [year])
-  const sum = (k: keyof IncomeSummaryRow): number => (data ?? []).reduce((s, r) => s + (r[k] as number), 0)
+  const sum = (k: keyof IncomeSummaryRow): number =>
+    (data ?? []).reduce((s, r) => s + (r[k] as number), 0)
 
   return (
     <>
       <Row gutter={16} align="middle" style={{ marginBottom: 16 }}>
         <Col>
-          <InputNumber min={2000} max={2100} value={year} onChange={(v) => v && setYear(v)} addonBefore="Year" />
+          <InputNumber
+            min={2000}
+            max={2100}
+            value={year}
+            onChange={(v) => v && setYear(v)}
+            addonBefore="Year"
+          />
         </Col>
         <Col flex="auto">
           <Typography.Text type="secondary">
-            BillWise shows the figures; your accountant files the return. Net profit leaves out sales tax collected and
-            tax paid on purchases.
+            BillWise shows the figures; your accountant files the return. Net profit leaves out
+            sales tax collected and tax paid on purchases.
           </Typography.Text>
         </Col>
       </Row>
@@ -143,20 +181,55 @@ function IncomeSummary(): JSX.Element {
           pagination={false}
           columns={[
             { title: 'Month', dataIndex: 'month', render: (v) => monthLabel(v) },
-            { title: 'Gross sales', dataIndex: 'grossSales', align: 'right', render: (v) => <Money value={v} noCurrency /> },
-            { title: 'Supplier bills', dataIndex: 'billsReceived', align: 'right', render: (v) => <Money value={v} noCurrency /> },
-            { title: 'Expenses', dataIndex: 'expenses', align: 'right', render: (v) => <Money value={v} noCurrency /> },
-            { title: 'Total costs', dataIndex: 'totalCosts', align: 'right', render: (v) => <Money value={v} noCurrency /> },
-            { title: 'Net profit', dataIndex: 'netProfit', align: 'right', render: (v) => <Money value={v} strong noCurrency /> }
+            {
+              title: 'Gross sales',
+              dataIndex: 'grossSales',
+              align: 'right',
+              render: (v) => <Money value={v} noCurrency />
+            },
+            {
+              title: 'Supplier bills',
+              dataIndex: 'billsReceived',
+              align: 'right',
+              render: (v) => <Money value={v} noCurrency />
+            },
+            {
+              title: 'Expenses',
+              dataIndex: 'expenses',
+              align: 'right',
+              render: (v) => <Money value={v} noCurrency />
+            },
+            {
+              title: 'Total costs',
+              dataIndex: 'totalCosts',
+              align: 'right',
+              render: (v) => <Money value={v} noCurrency />
+            },
+            {
+              title: 'Net profit',
+              dataIndex: 'netProfit',
+              align: 'right',
+              render: (v) => <Money value={v} strong noCurrency />
+            }
           ]}
           summary={() => (
             <Table.Summary.Row style={{ fontWeight: 600 }}>
               <Table.Summary.Cell index={0}>Year total</Table.Summary.Cell>
-              <Table.Summary.Cell index={1} align="right">{money(sum('grossSales'), false)}</Table.Summary.Cell>
-              <Table.Summary.Cell index={2} align="right">{money(sum('billsReceived'), false)}</Table.Summary.Cell>
-              <Table.Summary.Cell index={3} align="right">{money(sum('expenses'), false)}</Table.Summary.Cell>
-              <Table.Summary.Cell index={4} align="right">{money(sum('totalCosts'), false)}</Table.Summary.Cell>
-              <Table.Summary.Cell index={5} align="right">{money(sum('netProfit'), false)}</Table.Summary.Cell>
+              <Table.Summary.Cell index={1} align="right">
+                {money(sum('grossSales'), false)}
+              </Table.Summary.Cell>
+              <Table.Summary.Cell index={2} align="right">
+                {money(sum('billsReceived'), false)}
+              </Table.Summary.Cell>
+              <Table.Summary.Cell index={3} align="right">
+                {money(sum('expenses'), false)}
+              </Table.Summary.Cell>
+              <Table.Summary.Cell index={4} align="right">
+                {money(sum('totalCosts'), false)}
+              </Table.Summary.Cell>
+              <Table.Summary.Cell index={5} align="right">
+                {money(sum('netProfit'), false)}
+              </Table.Summary.Cell>
             </Table.Summary.Row>
           )}
         />
@@ -168,7 +241,10 @@ function IncomeSummary(): JSX.Element {
 export function TaxPage(): JSX.Element {
   return (
     <>
-      <PageHeader title="Tax" subtitle="Tax payable = output tax on sales − input tax on supplier bills" />
+      <PageHeader
+        title="Tax"
+        subtitle="Tax payable = output tax on sales − input tax on supplier bills"
+      />
       <Tabs
         items={[
           { key: 'month', label: 'Monthly tax summary', children: <MonthlyTax /> },

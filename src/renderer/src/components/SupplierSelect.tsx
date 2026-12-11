@@ -12,8 +12,18 @@ interface Props {
   style?: React.CSSProperties
 }
 
-export function SupplierSelect({ value, onChange, includeInactive, allowClear, placeholder, style }: Props): JSX.Element {
-  const { data, loading } = useQuery(() => api.suppliers.list({ includeInactive }), [includeInactive])
+export function SupplierSelect({
+  value,
+  onChange,
+  includeInactive,
+  allowClear,
+  placeholder,
+  style
+}: Props): JSX.Element {
+  const { data, loading } = useQuery(
+    () => api.suppliers.list({ includeInactive }),
+    [includeInactive]
+  )
   return (
     <Select
       showSearch
@@ -27,7 +37,12 @@ export function SupplierSelect({ value, onChange, includeInactive, allowClear, p
         value: s.id,
         label: s.isActive ? s.name : `${s.name} (inactive)`
       }))}
-      onChange={(v?: number) => onChange?.(v ?? null, data?.find((s) => s.id === v))}
+      onChange={(v?: number) =>
+        onChange?.(
+          v ?? null,
+          data?.find((s) => s.id === v)
+        )
+      }
     />
   )
 }

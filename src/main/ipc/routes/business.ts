@@ -38,14 +38,18 @@ export const billsRoutes: RouteMap<BillsApi> = {
   list: route('user', S.billListInput, (input) => bills.listBills(input)),
   get: route('user', S.idInput, (input) => bills.getBill(input.id)),
   save: route('user', S.billInput, (input, ctx) => bills.saveBill(input, ctx.user)),
-  void: route('owner', S.billVoidInput, (input, ctx) => bills.voidBill(input.id, input.reason, ctx.user.id)),
+  void: route('owner', S.billVoidInput, (input, ctx) =>
+    bills.voidBill(input.id, input.reason, ctx.user.id)
+  ),
   nextToPay: action('user', () => bills.nextBillsToPay()),
   openAttachment: route('user', S.idInput, (input) => bills.openBillAttachment(input.id))
 }
 
 export const paymentsRoutes: RouteMap<PaymentsApi> = {
   list: route('user', S.paymentListInput, (input) => payments.listPayments(input)),
-  create: route('owner', S.paymentInput, (input, ctx) => payments.createPayment(input, ctx.user.id)),
+  create: route('owner', S.paymentInput, (input, ctx) =>
+    payments.createPayment(input, ctx.user.id)
+  ),
   reverse: route('owner', S.paymentReverseInput, (input, ctx) =>
     payments.reversePayment(input.id, input.reason, ctx.user.id)
   )
@@ -55,7 +59,9 @@ export const chequesRoutes: RouteMap<ChequesApi> = {
   list: route('user', S.chequeListInput, (input) => cheques.listCheques(input)),
   get: route('user', S.idInput, (input) => cheques.getCheque(input.id)),
   save: route('owner', S.chequeInput, (input, ctx) => cheques.saveCheque(input, ctx.user.id)),
-  setStatus: route('owner', S.chequeStatusInput, (input, ctx) => cheques.setChequeStatus(input, ctx.user.id)),
+  setStatus: route('owner', S.chequeStatusInput, (input, ctx) =>
+    cheques.setChequeStatus(input, ctx.user.id)
+  ),
   pendingTotals: action('user', () => cheques.pendingChequeTotals())
 }
 
@@ -71,7 +77,9 @@ export const expensesRoutes: RouteMap<ExpensesApi> = {
   list: route('user', S.expenseListInput, (input) => expenses.listExpenses(input)),
   save: route('user', S.expenseInput, (input, ctx) => expenses.saveExpense(input, ctx.user)),
   delete: route('owner', S.idInput, (input, ctx) => expenses.deleteExpense(input.id, ctx.user)),
-  categoryTotals: route('user', S.expenseListInput, (input) => expenses.expenseCategoryTotals(input)),
+  categoryTotals: route('user', S.expenseListInput, (input) =>
+    expenses.expenseCategoryTotals(input)
+  ),
   openReceipt: route('user', S.idInput, (input) => expenses.openExpenseReceipt(input.id))
 }
 

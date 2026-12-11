@@ -61,7 +61,11 @@ export function ExpensesPage(): JSX.Element {
                 format="DD/MM/YYYY"
                 allowClear={false}
                 value={[dayjs(range.from), dayjs(range.to)]}
-                onChange={(r) => r?.[0] && r[1] && setRange({ from: r[0].format('YYYY-MM-DD'), to: r[1].format('YYYY-MM-DD') })}
+                onChange={(r) =>
+                  r?.[0] &&
+                  r[1] &&
+                  setRange({ from: r[0].format('YYYY-MM-DD'), to: r[1].format('YYYY-MM-DD') })
+                }
               />
               <Select
                 allowClear
@@ -82,7 +86,12 @@ export function ExpensesPage(): JSX.Element {
                 { title: 'Category', dataIndex: 'categoryName' },
                 { title: 'Description', dataIndex: 'description', ellipsis: true },
                 { title: 'Paid by', dataIndex: 'method' },
-                { title: 'Amount', dataIndex: 'amount', align: 'right', render: (v) => <Money value={v} strong /> },
+                {
+                  title: 'Amount',
+                  dataIndex: 'amount',
+                  align: 'right',
+                  render: (v) => <Money value={v} strong />
+                },
                 {
                   title: '',
                   key: 'actions',
@@ -95,13 +104,33 @@ export function ExpensesPage(): JSX.Element {
                           type="text"
                           icon={<PaperClipOutlined />}
                           title="Open receipt"
-                          onClick={() => api.expenses.openReceipt({ id: e.id }).catch((err) => message.error(errorMessage(err)))}
+                          onClick={() =>
+                            api.expenses
+                              .openReceipt({ id: e.id })
+                              .catch((err) => message.error(errorMessage(err)))
+                          }
                         />
                       )}
-                      <Button size="small" type="text" icon={<EditOutlined />} title="Edit" onClick={() => setEditing(e)} />
+                      <Button
+                        size="small"
+                        type="text"
+                        icon={<EditOutlined />}
+                        title="Edit"
+                        onClick={() => setEditing(e)}
+                      />
                       {isOwner && (
-                        <Popconfirm title="Delete this expense?" description="It is kept in the audit log." onConfirm={() => remove(e)}>
-                          <Button size="small" type="text" danger icon={<DeleteOutlined />} title="Delete" />
+                        <Popconfirm
+                          title="Delete this expense?"
+                          description="It is kept in the audit log."
+                          onConfirm={() => remove(e)}
+                        >
+                          <Button
+                            size="small"
+                            type="text"
+                            danger
+                            icon={<DeleteOutlined />}
+                            title="Delete"
+                          />
                         </Popconfirm>
                       )}
                     </Space>
@@ -121,7 +150,12 @@ export function ExpensesPage(): JSX.Element {
               pagination={false}
               columns={[
                 { title: 'Category', dataIndex: 'categoryName' },
-                { title: 'Total', dataIndex: 'total', align: 'right', render: (v) => <Money value={v} noCurrency /> }
+                {
+                  title: 'Total',
+                  dataIndex: 'total',
+                  align: 'right',
+                  render: (v) => <Money value={v} noCurrency />
+                }
               ]}
               summary={() => (
                 <Table.Summary.Row>

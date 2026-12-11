@@ -50,7 +50,12 @@ export function PaymentFormModal({ open, billId, onClose, onSaved }: Props): JSX
     if (!open) return
     form.resetFields()
     const today = todayIso()
-    form.setFieldsValue({ paymentDate: today, chequeDate: today, method: 'cash', billId: billId ?? undefined })
+    form.setFieldsValue({
+      paymentDate: today,
+      chequeDate: today,
+      method: 'cash',
+      billId: billId ?? undefined
+    })
   }, [open, billId, form])
 
   useEffect(() => {
@@ -68,7 +73,12 @@ export function PaymentFormModal({ open, billId, onClose, onSaved }: Props): JSX
       notes: v.notes ?? null,
       cheque:
         v.method === 'cheque'
-          ? { chequeNo: v.chequeNo ?? '', bank: v.bank ?? '', branch: v.branch ?? null, chequeDate: v.chequeDate ?? '' }
+          ? {
+              chequeNo: v.chequeNo ?? '',
+              bank: v.bank ?? '',
+              branch: v.branch ?? null,
+              chequeDate: v.chequeDate ?? ''
+            }
           : undefined
     }
     if (!checkWith(paymentInput, payload, form, message)) return
@@ -96,7 +106,11 @@ export function PaymentFormModal({ open, billId, onClose, onSaved }: Props): JSX
       destroyOnHidden
     >
       <Form form={form} layout="vertical">
-        <Form.Item name="billId" label="Bill" rules={[{ required: true, message: 'Choose the bill to pay' }]}>
+        <Form.Item
+          name="billId"
+          label="Bill"
+          rules={[{ required: true, message: 'Choose the bill to pay' }]}
+        >
           <Select
             showSearch
             disabled={Boolean(billId)}
@@ -128,7 +142,11 @@ export function PaymentFormModal({ open, billId, onClose, onSaved }: Props): JSX
             </Form.Item>
           </Col>
           <Col span={10}>
-            <Form.Item name="amount" label="Amount" rules={[{ required: true, message: 'Enter the amount' }]}>
+            <Form.Item
+              name="amount"
+              label="Amount"
+              rules={[{ required: true, message: 'Enter the amount' }]}
+            >
               <MoneyInput />
             </Form.Item>
           </Col>
@@ -182,7 +200,9 @@ export function PaymentFormModal({ open, billId, onClose, onSaved }: Props): JSX
         <Row gutter={16}>
           <Col span={10}>
             <Form.Item name="referenceNo" label="Reference number">
-              <Input placeholder={method === 'cheque' ? 'Defaults to the cheque number' : undefined} />
+              <Input
+                placeholder={method === 'cheque' ? 'Defaults to the cheque number' : undefined}
+              />
             </Form.Item>
           </Col>
           <Col span={14}>

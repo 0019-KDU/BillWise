@@ -1,4 +1,12 @@
-import { app, BrowserWindow, dialog, ipcMain, shell, type IpcMainEvent, type WebContents } from 'electron'
+import {
+  app,
+  BrowserWindow,
+  dialog,
+  ipcMain,
+  shell,
+  type IpcMainEvent,
+  type WebContents
+} from 'electron'
 import { writeFileSync } from 'fs'
 import { join } from 'path'
 import { AppError } from '../errors'
@@ -82,14 +90,21 @@ export async function exportReportPdf(
     defaultPath: join(app.getPath('documents'), defaultFileName(report, params)),
     filters: [{ name: 'PDF', extensions: ['pdf'] }]
   }
-  const target = parent ? await dialog.showSaveDialog(parent, options) : await dialog.showSaveDialog(options)
+  const target = parent
+    ? await dialog.showSaveDialog(parent, options)
+    : await dialog.showSaveDialog(options)
   if (target.canceled || !target.filePath) return { saved: false }
 
   const win = new BrowserWindow({
     show: false,
     width: 900,
     height: 1200,
-    webPreferences: { preload: PRELOAD_PATH, contextIsolation: true, nodeIntegration: false, sandbox: true }
+    webPreferences: {
+      preload: PRELOAD_PATH,
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true
+    }
   })
   hardenWindow(win)
   try {
@@ -116,7 +131,8 @@ export async function exportReportPdf(
 }
 
 export async function openExportedPdf(path: string): Promise<void> {
-  if (!exported.has(path)) throw new AppError('FORBIDDEN', 'Only PDFs exported in this session can be opened here.')
+  if (!exported.has(path))
+    throw new AppError('FORBIDDEN', 'Only PDFs exported in this session can be opened here.')
   const error = await shell.openPath(path)
   if (error) throw new AppError('INTERNAL', `Could not open the PDF: ${error}`)
 }

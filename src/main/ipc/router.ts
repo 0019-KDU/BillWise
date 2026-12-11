@@ -55,7 +55,10 @@ export function route<S extends z.ZodTypeAny, O>(
 }
 
 export function action<O>(access: 'public', handler: (ctx: PublicCtx) => O): RouteDef<Awaited<O>>
-export function action<O>(access: 'user' | 'owner', handler: (ctx: AuthedCtx) => O): RouteDef<Awaited<O>>
+export function action<O>(
+  access: 'user' | 'owner',
+  handler: (ctx: AuthedCtx) => O
+): RouteDef<Awaited<O>>
 export function action<O>(access: Access, handler: (ctx: never) => O): RouteDef<Awaited<O>> {
   return { access, run: (_raw, ctx) => handler(ctx as never) as Awaited<O> }
 }
@@ -68,7 +71,11 @@ export function registerModule<A>(name: string, routes: RouteMap<A>): void {
   }
 }
 
-export async function dispatch(method: string, raw: unknown, sender: WebContents): Promise<unknown> {
+export async function dispatch(
+  method: string,
+  raw: unknown,
+  sender: WebContents
+): Promise<unknown> {
   const def = registry.get(method)
   if (!def) throw new AppError('NOT_FOUND', `Unknown action: ${method}`)
   const user = getSessionUser()

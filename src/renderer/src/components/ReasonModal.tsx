@@ -12,7 +12,15 @@ interface Props {
 }
 
 /** Ask for a reason before a void, reversal or other change that history must explain. */
-export function ReasonModal({ open, title, description, okText, danger = true, onCancel, onConfirm }: Props): JSX.Element {
+export function ReasonModal({
+  open,
+  title,
+  description,
+  okText,
+  danger = true,
+  onCancel,
+  onConfirm
+}: Props): JSX.Element {
   const [form] = Form.useForm<{ reason: string }>()
   const [busy, setBusy] = useState(false)
   const submit = async (): Promise<void> => {
@@ -37,7 +45,11 @@ export function ReasonModal({ open, title, description, okText, danger = true, o
     >
       {description && <Typography.Paragraph>{description}</Typography.Paragraph>}
       <Form form={form} layout="vertical" preserve={false}>
-        <Form.Item name="reason" label="Reason" rules={[{ required: true, whitespace: true, message: 'Give a reason' }]}>
+        <Form.Item
+          name="reason"
+          label="Reason"
+          rules={[{ required: true, whitespace: true, message: 'Give a reason' }]}
+        >
           <Input.TextArea rows={3} autoFocus maxLength={300} showCount />
         </Form.Item>
       </Form>

@@ -77,7 +77,9 @@ export function SuppliersPage(): JSX.Element {
               dataIndex: 'name',
               render: (v, s) => (
                 <Space>
-                  <Typography.Link onClick={() => navigate(`/suppliers/${s.id}`)}>{v}</Typography.Link>
+                  <Typography.Link onClick={() => navigate(`/suppliers/${s.id}`)}>
+                    {v}
+                  </Typography.Link>
                   {!s.isActive && <Tag>Inactive</Tag>}
                 </Space>
               )
@@ -111,8 +113,12 @@ export function SuppliersPage(): JSX.Element {
                           Edit
                         </Button>
                         <Popconfirm
-                          title={s.isActive ? 'Deactivate this supplier?' : 'Reactivate this supplier?'}
-                          description={s.isActive ? 'Their bills and payments stay in history.' : undefined}
+                          title={
+                            s.isActive ? 'Deactivate this supplier?' : 'Reactivate this supplier?'
+                          }
+                          description={
+                            s.isActive ? 'Their bills and payments stay in history.' : undefined
+                          }
                           onConfirm={() => toggleActive(s)}
                         >
                           <Button size="small">{s.isActive ? 'Deactivate' : 'Reactivate'}</Button>

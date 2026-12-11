@@ -50,6 +50,8 @@ export function sumCents(values: Array<Cents | null | undefined>): Cents {
  */
 export function taxFromAmount(amount: Cents, ratePercent: number, inclusive: boolean): Cents {
   if (!ratePercent || amount <= 0) return 0
-  const tax = inclusive ? (amount * ratePercent) / (100 + ratePercent) : (amount * ratePercent) / 100
+  const tax = inclusive
+    ? (amount * ratePercent) / (100 + ratePercent)
+    : (amount * ratePercent) / 100
   return Math.round(tax)
 }

@@ -13,7 +13,11 @@ interface Props {
 export function Money({ value, strong, danger, noCurrency }: Props): JSX.Element {
   const { money } = useSettings()
   return (
-    <Typography.Text strong={strong} type={danger || (value ?? 0) < 0 ? 'danger' : undefined} style={{ whiteSpace: 'nowrap' }}>
+    <Typography.Text
+      strong={strong}
+      type={danger || (value ?? 0) < 0 ? 'danger' : undefined}
+      style={{ whiteSpace: 'nowrap' }}
+    >
       {money(value, !noCurrency)}
     </Typography.Text>
   )

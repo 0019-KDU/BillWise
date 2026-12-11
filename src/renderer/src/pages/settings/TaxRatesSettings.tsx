@@ -1,5 +1,17 @@
 import { PlusOutlined } from '@ant-design/icons'
-import { Alert, App, Button, Card, Form, Input, InputNumber, Modal, Popconfirm, Space, Table } from 'antd'
+import {
+  Alert,
+  App,
+  Button,
+  Card,
+  Form,
+  Input,
+  InputNumber,
+  Modal,
+  Popconfirm,
+  Space,
+  Table
+} from 'antd'
 import { useState } from 'react'
 import { api, errorMessage } from '../../api'
 import { checkWith, showFormError } from '../../components/forms'
@@ -25,7 +37,12 @@ export function TaxRatesSettings(): JSX.Element {
 
   const save = async (): Promise<void> => {
     const v = await form.validateFields()
-    const payload = { id: editing?.id, name: v.name, ratePercent: v.ratePercent, effectiveFrom: v.effectiveFrom }
+    const payload = {
+      id: editing?.id,
+      name: v.name,
+      ratePercent: v.ratePercent,
+      effectiveFrom: v.effectiveFrom
+    }
     if (!checkWith(taxRateInput, payload, form, message)) return
     setBusy(true)
     try {
