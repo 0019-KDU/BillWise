@@ -18,6 +18,10 @@ import { ChequesPage } from './pages/cheques/ChequesPage'
 import { EndOfDayPage } from './pages/sales/EndOfDayPage'
 import { SalesHistoryPage } from './pages/sales/SalesHistoryPage'
 import { ExpensesPage } from './pages/expenses/ExpensesPage'
+import { DashboardPage } from './pages/dashboard/DashboardPage'
+import { TaxPage } from './pages/tax/TaxPage'
+import { SettingsPage } from './pages/settings/SettingsPage'
+import { AuditPage } from './pages/audit/AuditPage'
 // ROUTE-IMPORTS
 
 dayjs.locale('en-gb')
@@ -47,6 +51,10 @@ function SignedInApp(): JSX.Element {
                 <Route path="/sales" element={<SalesHistoryPage />} />
                 <Route path="/sales/day" element={<EndOfDayPage />} />
                 <Route path="/expenses" element={<ExpensesPage />} />
+                <Route path="/" element={<DashboardPage />} />
+                <Route path="/tax" element={<OwnerRoute><TaxPage /></OwnerRoute>} />
+                <Route path="/settings" element={<OwnerRoute><SettingsPage /></OwnerRoute>} />
+                <Route path="/audit" element={<OwnerRoute><AuditPage /></OwnerRoute>} />
                 {/* APP-ROUTES */}
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
