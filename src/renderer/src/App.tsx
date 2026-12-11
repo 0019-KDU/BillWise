@@ -8,6 +8,12 @@ import { AuthProvider, useAuth } from './context/AuthContext'
 import { SettingsProvider } from './context/SettingsContext'
 import { LoginPage } from './pages/auth/LoginPage'
 import { SetupPage } from './pages/auth/SetupPage'
+import { SuppliersPage } from './pages/suppliers/SuppliersPage'
+import { SupplierDetailPage } from './pages/suppliers/SupplierDetailPage'
+import { BillsPage } from './pages/bills/BillsPage'
+import { BillDetailPage } from './pages/bills/BillDetailPage'
+import { NextBillsPage } from './pages/bills/NextBillsPage'
+import { PaymentsPage } from './pages/payments/PaymentsPage'
 // ROUTE-IMPORTS
 
 dayjs.locale('en-gb')
@@ -27,6 +33,12 @@ function SignedInApp(): JSX.Element {
           element={
             <AppLayout>
               <Routes>
+                <Route path="/suppliers" element={<SuppliersPage />} />
+                <Route path="/suppliers/:id" element={<SupplierDetailPage />} />
+                <Route path="/bills" element={<BillsPage />} />
+                <Route path="/bills/next" element={<NextBillsPage />} />
+                <Route path="/bills/:id" element={<BillDetailPage />} />
+                <Route path="/payments" element={<PaymentsPage />} />
                 {/* APP-ROUTES */}
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
