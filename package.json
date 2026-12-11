@@ -1,0 +1,49 @@
+{
+  "name": "billwise",
+  "productName": "BillWise",
+  "version": "0.1.0",
+  "description": "Offline Windows desktop app for hardware shops: supplier bills, payments, cheques, daily sales, expenses, tax and monthly PDF reports.",
+  "main": "./out/main/index.js",
+  "author": "Dilan",
+  "private": true,
+  "license": "UNLICENSED",
+  "homepage": "https://github.com/dilrukshax/BillWise",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "start": "electron-vite preview",
+    "build": "npm run typecheck && electron-vite build",
+    "typecheck:node": "tsc --noEmit -p tsconfig.node.json",
+    "typecheck:web": "tsc --noEmit -p tsconfig.web.json",
+    "typecheck": "npm run typecheck:node && npm run typecheck:web",
+    "format": "prettier --write .",
+    "postinstall": "electron-builder install-app-deps",
+    "dist:win": "npm run build && electron-builder --win --x64",
+    "dist:dir": "npm run build && electron-builder --dir"
+  },
+  "dependencies": {
+    "@ant-design/icons": "^5.6.1",
+    "antd": "^5.29.3",
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^12.4.1",
+    "dayjs": "^1.11.13",
+    "drizzle-orm": "^0.44.7",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.30.1",
+    "recharts": "^2.15.4",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^37.2.0",
+    "electron-builder": "^26.0.12",
+    "electron-vite": "^4.0.1",
+    "prettier": "^3.4.2",
+    "typescript": "^5.9.3",
+    "vite": "^6.3.5"
+  }
+}
