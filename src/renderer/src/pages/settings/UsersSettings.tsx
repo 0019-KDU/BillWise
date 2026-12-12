@@ -1,7 +1,7 @@
 import { PlusOutlined } from '@ant-design/icons'
 import { App, Button, Card, Form, Input, Modal, Select, Space, Switch, Table, Tag } from 'antd'
 import dayjs from 'dayjs'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { api, errorMessage } from '../../api'
 import { checkWith, showFormError } from '../../components/forms'
 import { useAuth } from '../../context/AuthContext'
@@ -22,6 +22,16 @@ export function UsersSettings(): JSX.Element {
   const [adding, setAdding] = useState(false)
   const [resetting, setResetting] = useState<User | null>(null)
   const { data, loading, reload } = useQuery(() => api.users.list(), [])
+
+  // Reset the forms once their modals (and Forms) are mounted.
+  useEffect(() => {
+    if (!adding) return
+    form.resetFields()
+    form.setFieldsValue({ role: 'staff' })
+  }, [adding, form])
+  useEffect(() => {
+    if (resetting) pinForm.resetFields()
+  }, [resetting, pinForm])
 
   const update = async (input: {
     id: number
@@ -56,15 +66,7 @@ export function UsersSettings(): JSX.Element {
     <Card
       title="Users"
       extra={
-        <Button
-          type="primary"
-          icon={<PlusOutlined />}
-          onClick={() => {
-            form.resetFields()
-            form.setFieldsValue({ role: 'staff' })
-            setAdding(true)
-          }}
-        >
+        <Button type="primary" icon={<PlusOutlined />} onClick={() => setAdding(true)}>
           Add user
         </Button>
       }
@@ -114,13 +116,7 @@ export function UsersSettings(): JSX.Element {
             title: '',
             key: 'pin',
             render: (_, u) => (
-              <Button
-                size="small"
-                onClick={() => {
-                  pinForm.resetFields()
-                  setResetting(u)
-                }}
-              >
+              <Button size="small" onClick={() => setResetting(u)}>
                 Reset PIN
               </Button>
             )

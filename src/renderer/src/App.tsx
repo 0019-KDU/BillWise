@@ -121,7 +121,7 @@ export default function App(): JSX.Element {
     >
       <AntApp>
         <AuthProvider>
-          <HashRouter>
+          <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
             <Gate />
           </HashRouter>
         </AuthProvider>

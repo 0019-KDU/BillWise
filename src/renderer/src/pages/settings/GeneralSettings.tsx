@@ -142,7 +142,7 @@ export function GeneralSettings(): JSX.Element {
               label="Reminder window"
               tooltip="How many days ahead the dashboard shows bills and cheques"
             >
-              <InputNumber min={1} max={60} addonAfter="days" style={{ width: '100%' }} />
+              <InputNumber min={1} max={60} suffix="days" style={{ width: '100%' }} />
             </Form.Item>
           </Col>
           <Col span={6}>

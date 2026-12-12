@@ -12,7 +12,7 @@ import {
   Space,
   Table
 } from 'antd'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { api, errorMessage } from '../../api'
 import { checkWith, showFormError } from '../../components/forms'
 import { DateInput } from '../../components/inputs'
@@ -29,11 +29,14 @@ export function TaxRatesSettings(): JSX.Element {
   const [busy, setBusy] = useState(false)
   const { data, loading, reload } = useQuery(() => api.settings.taxRates(), [])
 
-  const open = (rate: TaxRate | null): void => {
+  const open = (rate: TaxRate | null): void => setEditing(rate)
+
+  // Fill the form once the modal (and its Form) is mounted.
+  useEffect(() => {
+    if (editing === undefined) return
     form.resetFields()
-    form.setFieldsValue(rate ?? { name: data?.[0]?.name ?? 'VAT', effectiveFrom: todayIso() })
-    setEditing(rate)
-  }
+    form.setFieldsValue(editing ?? { name: data?.[0]?.name ?? 'VAT', effectiveFrom: todayIso() })
+  }, [editing, form])
 
   const save = async (): Promise<void> => {
     const v = await form.validateFields()
@@ -121,7 +124,7 @@ export function TaxRatesSettings(): JSX.Element {
             <Input placeholder="e.g. VAT" />
           </Form.Item>
           <Form.Item name="ratePercent" label="Rate" rules={[{ required: true }]}>
-            <InputNumber min={0} max={100} step={0.5} addonAfter="%" style={{ width: 200 }} />
+            <InputNumber min={0} max={100} step={0.5} suffix="%" style={{ width: 200 }} />
           </Form.Item>
           <Form.Item name="effectiveFrom" label="Starts on" rules={[{ required: true }]}>
             <DateInput />

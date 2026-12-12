@@ -90,7 +90,7 @@ export function SupplierFormModal({ open, supplier, onClose, onSaved }: Props): 
           tooltip="Due date = invoice date + these days. You can still change it on each bill."
           rules={[{ required: true, message: 'Enter credit days' }]}
         >
-          <InputNumber min={0} max={365} style={{ width: 160 }} addonAfter="days" />
+          <InputNumber min={0} max={365} style={{ width: 160 }} suffix="days" />
         </Form.Item>
       </Form>
     </Modal>
