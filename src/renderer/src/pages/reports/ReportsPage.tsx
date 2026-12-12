@@ -18,18 +18,19 @@ import {
 import { shopFrom } from '../../report/ReportParts'
 import type { ReportKind } from '@shared/api'
 import { addDays, currentMonth, monthRange, todayIso } from '@shared/dates'
+import { t } from '../../i18n'
 
 function useExport(): (report: ReportKind, params: Record<string, string>) => Promise<void> {
   const { message, notification } = App.useApp()
   return async (report, params) => {
-    const hide = message.loading('Preparing PDF…', 0)
+    const hide = message.loading(t('Preparing PDF…'), 0)
     try {
       const res = await api.reports.exportPdf({ report, params })
       hide()
       if (res.saved && res.path) {
         const path = res.path
         notification.success({
-          message: 'PDF saved',
+          message: t('PDF saved'),
           description: path,
           actions: (
             <Button
@@ -39,7 +40,7 @@ function useExport(): (report: ReportKind, params: Record<string, string>) => Pr
                 api.reports.openExported({ path }).catch((e) => message.error(errorMessage(e)))
               }
             >
-              Open PDF
+              {t('Open PDF')}
             </Button>
           )
         })
@@ -67,7 +68,7 @@ function Frame({
       <Space wrap style={{ marginBottom: 16 }}>
         {controls}
         <Button type="primary" icon={<FilePdfOutlined />} onClick={onExport}>
-          Export PDF
+          {t('Export PDF')}
         </Button>
       </Space>
       <Card>
@@ -131,7 +132,7 @@ function StatementTab({ initialSupplierId }: { initialSupplierId: number | null 
       {data ? (
         <SupplierStatementView shop={shop} data={data} />
       ) : (
-        <Empty description="Choose a supplier" />
+        <Empty description={t('Choose a supplier')} />
       )}
     </Frame>
   )
@@ -187,23 +188,25 @@ export function ReportsPage(): JSX.Element {
   return (
     <>
       <PageHeader
-        title="Reports"
-        subtitle="Every report is worked out from the raw records and can be saved as an A4 PDF."
+        title={t('Reports')}
+        subtitle={t(
+          'Every report is worked out from the raw records and can be saved as an A4 PDF.'
+        )}
       />
       <Tabs
         activeKey={tab}
         onChange={(k) => setParams({ tab: k })}
         destroyOnHidden
         items={[
-          { key: 'monthly', label: 'Monthly report', children: <MonthlyTab /> },
+          { key: 'monthly', label: t('Monthly report'), children: <MonthlyTab /> },
           {
             key: 'statement',
-            label: 'Supplier statement',
+            label: t('Supplier statement'),
             children: <StatementTab initialSupplierId={supplierId} />
           },
-          { key: 'outstanding', label: 'Outstanding bills', children: <OutstandingTab /> },
-          { key: 'cheques', label: 'Cheque register', children: <ChequeRegisterTab /> },
-          { key: 'pl', label: 'Profit and loss', children: <ProfitLossTab /> }
+          { key: 'outstanding', label: t('Outstanding bills'), children: <OutstandingTab /> },
+          { key: 'cheques', label: t('Cheque register'), children: <ChequeRegisterTab /> },
+          { key: 'pl', label: t('Profit and loss'), children: <ProfitLossTab /> }
         ]}
       />
     </>

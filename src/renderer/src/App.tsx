@@ -1,9 +1,10 @@
-import { App as AntApp, ConfigProvider, Result, Spin } from 'antd'
+import { App as AntApp, Button, ConfigProvider, Result, Spin } from 'antd'
 import enGB from 'antd/locale/en_GB'
-import dayjs from 'dayjs'
-import 'dayjs/locale/en-gb'
+import siLK from 'antd/locale/si_LK'
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AppLayout } from './components/AppLayout'
+import { ErrorBoundary } from './components/ErrorBoundary'
+import { IdleWatcher } from './components/IdleWatcher'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { SettingsProvider } from './context/SettingsContext'
 import { LoginPage } from './pages/auth/LoginPage'
@@ -24,15 +25,14 @@ import { SettingsPage } from './pages/settings/SettingsPage'
 import { AuditPage } from './pages/audit/AuditPage'
 import { ReportsPage } from './pages/reports/ReportsPage'
 import { PrintPage } from './report/PrintPage'
-
-dayjs.locale('en-gb')
+import { t, useLanguage } from './i18n'
 
 function OwnerRoute({ children }: { children: JSX.Element }): JSX.Element {
   const { isOwner } = useAuth()
   return isOwner ? (
     children
   ) : (
-    <Result status="403" title="Owner only" subTitle="Ask the owner to do this." />
+    <Result status="403" title={t('Owner only')} subTitle={t('Ask the owner to do this.')} />
   )
 }
 
@@ -45,6 +45,7 @@ function SignedInApp(): JSX.Element {
           path="*"
           element={
             <AppLayout>
+              <IdleWatcher />
               <Routes>
                 <Route path="/suppliers" element={<SuppliersPage />} />
                 <Route path="/suppliers/:id" element={<SupplierDetailPage />} />
@@ -100,7 +101,23 @@ function SignedInApp(): JSX.Element {
 }
 
 function Gate(): JSX.Element {
-  const { status, user } = useAuth()
+  const { status, user, loadError, refresh } = useAuth()
+  if (loadError) {
+    return (
+      <div className="auth-screen">
+        <Result
+          status="warning"
+          title={t('BillWise could not start')}
+          subTitle={loadError}
+          extra={
+            <Button type="primary" onClick={() => void refresh()}>
+              {t('Try again')}
+            </Button>
+          }
+        />
+      </div>
+    )
+  }
   if (!status) {
     return (
       <div className="auth-screen">
@@ -114,15 +131,20 @@ function Gate(): JSX.Element {
 }
 
 export default function App(): JSX.Element {
+  // Switching language re-creates the screens so every text is translated again.
+  const language = useLanguage()
   return (
     <ConfigProvider
-      locale={enGB}
+      key={language}
+      locale={language === 'si' ? siLK : enGB}
       theme={{ token: { colorPrimary: '#1f6feb', borderRadius: 6, fontSize: 14 } }}
     >
       <AntApp>
         <AuthProvider>
           <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-            <Gate />
+            <ErrorBoundary fullScreen>
+              <Gate />
+            </ErrorBoundary>
           </HashRouter>
         </AuthProvider>
       </AntApp>

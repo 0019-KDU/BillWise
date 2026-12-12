@@ -66,6 +66,9 @@ export function createPayment(input: PaymentData, userId: number): Payment {
     const bill = getBill(input.billId)
     if (bill.isVoid) throw rule('This bill is void and cannot be paid.')
     if (bill.balance <= 0) throw rule('This bill is already fully paid.')
+    if (input.paymentDate < bill.invoiceDate) {
+      throw rule('The payment date cannot be before the invoice date.', 'paymentDate')
+    }
     if (input.amount > bill.balance) {
       throw rule(
         `The payment is more than the balance left to pay (${formatMoney(bill.balance)}).`,

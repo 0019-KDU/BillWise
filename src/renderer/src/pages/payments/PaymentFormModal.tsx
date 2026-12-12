@@ -1,3 +1,4 @@
+import dayjs from 'dayjs'
 import { App, Alert, Button, Col, Descriptions, Form, Input, Modal, Radio, Row, Select } from 'antd'
 import { useEffect, useMemo, useState } from 'react'
 import { api } from '../../api'
@@ -10,6 +11,7 @@ import { PAYMENT_METHODS, PAYMENT_METHOD_LABELS, type PaymentMethod } from '@sha
 import { formatDate, todayIso } from '@shared/dates'
 import { paymentInput } from '@shared/schemas'
 import type { Bill, Payment } from '@shared/types'
+import { t } from '../../i18n'
 
 interface Props {
   open: boolean
@@ -85,7 +87,7 @@ export function PaymentFormModal({ open, billId, onClose, onSaved }: Props): JSX
     setBusy(true)
     try {
       const saved = await api.payments.create(payload)
-      message.success('Payment recorded.')
+      message.success(t('Payment recorded.'))
       onSaved(saved)
     } catch (err) {
       showFormError(form, err, message)
@@ -96,11 +98,11 @@ export function PaymentFormModal({ open, billId, onClose, onSaved }: Props): JSX
 
   return (
     <Modal
-      title="Record payment"
+      title={t('Record payment')}
       open={open}
       onOk={submit}
       onCancel={onClose}
-      okText="Save payment"
+      okText={t('Save payment')}
       okButtonProps={{ loading: busy }}
       width={680}
       destroyOnHidden
@@ -108,44 +110,49 @@ export function PaymentFormModal({ open, billId, onClose, onSaved }: Props): JSX
       <Form form={form} layout="vertical">
         <Form.Item
           name="billId"
-          label="Bill"
-          rules={[{ required: true, message: 'Choose the bill to pay' }]}
+          label={t('Bill')}
+          rules={[{ required: true, message: t('Choose the bill to pay') }]}
         >
           <Select
             showSearch
             disabled={Boolean(billId)}
             optionFilterProp="label"
-            placeholder="Choose an unpaid bill"
+            placeholder={t('Choose an unpaid bill')}
             options={(unpaid ?? []).map((b) => ({
               value: b.id,
-              label: `${b.invoiceNo} · ${b.supplierName} · due ${formatDate(b.dueDate)} · balance ${money(b.balance)}`
+              label: t('{invoiceNo} · {supplier} · due {date} · balance {balance}', {
+                invoiceNo: b.invoiceNo,
+                supplier: b.supplierName,
+                date: formatDate(b.dueDate),
+                balance: money(b.balance)
+              })
             }))}
           />
         </Form.Item>
         {bill && (
           <Descriptions size="small" column={3} style={{ marginBottom: 16 }} bordered>
-            <Descriptions.Item label="Total">
+            <Descriptions.Item label={t('Total')}>
               <Money value={bill.total} />
             </Descriptions.Item>
-            <Descriptions.Item label="Paid">
+            <Descriptions.Item label={t('Paid')}>
               <Money value={bill.paidAmount} />
             </Descriptions.Item>
-            <Descriptions.Item label="Balance">
+            <Descriptions.Item label={t('Balance')}>
               <Money value={bill.balance} strong />
             </Descriptions.Item>
           </Descriptions>
         )}
         <Row gutter={16}>
           <Col span={8}>
-            <Form.Item name="paymentDate" label="Payment date" rules={[{ required: true }]}>
-              <DateInput />
+            <Form.Item name="paymentDate" label={t('Payment date')} rules={[{ required: true }]}>
+              <DateInput disabledDate={(d) => d.isAfter(dayjs(), 'day')} />
             </Form.Item>
           </Col>
           <Col span={10}>
             <Form.Item
               name="amount"
-              label="Amount"
-              rules={[{ required: true, message: 'Enter the amount' }]}
+              label={t('Amount')}
+              rules={[{ required: true, message: t('Enter the amount') }]}
             >
               <MoneyInput />
             </Form.Item>
@@ -153,16 +160,16 @@ export function PaymentFormModal({ open, billId, onClose, onSaved }: Props): JSX
           <Col span={6} style={{ paddingTop: 30 }}>
             {bill && (
               <Button size="small" onClick={() => form.setFieldValue('amount', bill.balance)}>
-                Full balance
+                {t('Full balance')}
               </Button>
             )}
           </Col>
         </Row>
-        <Form.Item name="method" label="Method" rules={[{ required: true }]}>
+        <Form.Item name="method" label={t('Method')} rules={[{ required: true }]}>
           <Radio.Group
             optionType="button"
             buttonStyle="solid"
-            options={PAYMENT_METHODS.map((m) => ({ value: m, label: PAYMENT_METHOD_LABELS[m] }))}
+            options={PAYMENT_METHODS.map((m) => ({ value: m, label: t(PAYMENT_METHOD_LABELS[m]) }))}
           />
         </Form.Item>
         {method === 'cheque' && (
@@ -171,26 +178,28 @@ export function PaymentFormModal({ open, billId, onClose, onSaved }: Props): JSX
               type="info"
               showIcon
               style={{ marginBottom: 16 }}
-              message="An issued cheque will be created and tracked in Cheques. If it bounces, this payment is reversed automatically."
+              message={t(
+                'An issued cheque will be created and tracked in Cheques. If it bounces, this payment is reversed automatically.'
+              )}
             />
             <Row gutter={16}>
               <Col span={8}>
-                <Form.Item name="chequeNo" label="Cheque number" rules={[{ required: true }]}>
+                <Form.Item name="chequeNo" label={t('Cheque number')} rules={[{ required: true }]}>
                   <Input />
                 </Form.Item>
               </Col>
               <Col span={8}>
-                <Form.Item name="bank" label="Bank" rules={[{ required: true }]}>
+                <Form.Item name="bank" label={t('Bank')} rules={[{ required: true }]}>
                   <Input />
                 </Form.Item>
               </Col>
               <Col span={8}>
-                <Form.Item name="chequeDate" label="Cheque date" rules={[{ required: true }]}>
+                <Form.Item name="chequeDate" label={t('Cheque date')} rules={[{ required: true }]}>
                   <DateInput />
                 </Form.Item>
               </Col>
               <Col span={12}>
-                <Form.Item name="branch" label="Branch">
+                <Form.Item name="branch" label={t('Branch')}>
                   <Input />
                 </Form.Item>
               </Col>
@@ -199,14 +208,14 @@ export function PaymentFormModal({ open, billId, onClose, onSaved }: Props): JSX
         )}
         <Row gutter={16}>
           <Col span={10}>
-            <Form.Item name="referenceNo" label="Reference number">
+            <Form.Item name="referenceNo" label={t('Reference number')}>
               <Input
-                placeholder={method === 'cheque' ? 'Defaults to the cheque number' : undefined}
+                placeholder={method === 'cheque' ? t('Defaults to the cheque number') : undefined}
               />
             </Form.Item>
           </Col>
           <Col span={14}>
-            <Form.Item name="notes" label="Notes">
+            <Form.Item name="notes" label={t('Notes')}>
               <Input />
             </Form.Item>
           </Col>

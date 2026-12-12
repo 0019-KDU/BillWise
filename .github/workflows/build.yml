@@ -8,7 +8,7 @@ on:
 
 jobs:
   check:
-    name: Type-check and bundle
+    name: Type-check, build and test
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,7 +18,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
-      - run: npx electron-vite build
+      - run: npm run test:unit
+      # Builds the app, then runs every end-to-end check against a scratch database.
+      - run: npm run e2e
 
   installer:
     name: Windows installer

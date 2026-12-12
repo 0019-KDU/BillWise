@@ -4,6 +4,7 @@ import { copyFileSync, existsSync, mkdirSync, statSync, unlinkSync } from 'fs'
 import { basename, extname, join, normalize, relative, sep } from 'path'
 import { AppError, notFound } from '../errors'
 import type { PickedFile } from '../../shared/types'
+import { tr } from '../language'
 
 /**
  * Attachments (bill scans, receipts, the shop logo) are copied into the app's
@@ -28,9 +29,9 @@ export async function pickFile(
   const win = BrowserWindow.fromWebContents(sender) ?? undefined
   const extensions = kind === 'image' ? IMAGE_EXT : DOCUMENT_EXT
   const options: Electron.OpenDialogOptions = {
-    title: kind === 'image' ? 'Choose an image' : 'Choose a photo or PDF',
+    title: tr(kind === 'image' ? 'Choose an image' : 'Choose a photo or PDF'),
     properties: ['openFile'],
-    filters: [{ name: kind === 'image' ? 'Images' : 'Photos and PDFs', extensions }]
+    filters: [{ name: tr(kind === 'image' ? 'Images' : 'Photos and PDFs'), extensions }]
   }
   const result = win
     ? await dialog.showOpenDialog(win, options)

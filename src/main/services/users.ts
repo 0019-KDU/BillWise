@@ -1,10 +1,13 @@
 import bcrypt from 'bcryptjs'
 import { getSqlite } from '../db/client'
 import { AppError, notFound, rule } from '../errors'
+import { log } from '../logger'
+import { lockoutDelayMs, waitText } from '../lockout-policy'
 import { getSessionUser, setSessionUser } from '../session'
 import { audit } from './audit'
 import { getSettings, setSetting } from './settings'
 import type { AuthStatus, SessionUser, User } from '../../shared/types'
+import { OWNER_PIN_MESSAGE, OWNER_PIN_RE } from '../../shared/schemas'
 import type {
   ChangePinInput,
   LoginInput,
@@ -14,8 +17,6 @@ import type {
 } from '../../shared/schemas'
 
 const BCRYPT_ROUNDS = 10
-const MAX_ATTEMPTS = 5
-const LOCKOUT_MS = 30_000
 
 const USER_COLUMNS = `id, username, role, is_active AS isActive, created_at AS createdAt,
   updated_at AS updatedAt, created_by AS createdBy`
@@ -65,33 +66,63 @@ export function setupOwner(input: SetupOwnerInput): SessionUser {
   return session
 }
 
-const failures = new Map<string, { count: number; until: number }>()
+interface AttemptRow {
+  failures: number
+  lockedUntil: string | null
+}
+
+function attempts(username: string): AttemptRow | undefined {
+  return getSqlite()
+    .prepare('SELECT failures, locked_until AS lockedUntil FROM login_attempts WHERE username = ?')
+    .get(username) as AttemptRow | undefined
+}
+
+/** Count a wrong PIN and lock the name for longer each time. Stored, so a restart does not reset it. */
+function recordFailure(username: string): void {
+  const failures = (attempts(username)?.failures ?? 0) + 1
+  const delay = lockoutDelayMs(failures)
+  const now = Date.now()
+  getSqlite()
+    .prepare(
+      `INSERT INTO login_attempts (username, failures, locked_until, last_failed_at)
+       VALUES (@username, @failures, @lockedUntil, @now)
+       ON CONFLICT(username) DO UPDATE SET failures = excluded.failures,
+         locked_until = excluded.locked_until, last_failed_at = excluded.last_failed_at`
+    )
+    .run({
+      username,
+      failures,
+      lockedUntil: delay ? new Date(now + delay).toISOString() : null,
+      now: new Date(now).toISOString()
+    })
+  const user = getSqlite().prepare('SELECT id FROM users WHERE username = ?').get(username) as
+    { id: number } | undefined
+  audit(null, 'login_failed', 'users', user?.id ?? null, null, { username, failures })
+  log.warn('Wrong PIN at sign-in', { username, failures, lockedForMs: delay })
+}
 
 export function login(input: LoginInput): SessionUser {
-  const key = input.username.toLowerCase()
-  const fail = failures.get(key)
-  if (fail && fail.until > Date.now()) {
-    const secs = Math.ceil((fail.until - Date.now()) / 1000)
-    throw new AppError('UNAUTHENTICATED', `Too many wrong PINs. Try again in ${secs} seconds.`)
+  const username = input.username
+  const lock = attempts(username)?.lockedUntil
+  const wait = lock ? Date.parse(lock) - Date.now() : 0
+  if (wait > 0) {
+    throw new AppError('UNAUTHENTICATED', `Too many wrong PINs. Try again in ${waitText(wait)}.`)
   }
   const row = getSqlite()
     .prepare(
       'SELECT id, username, role, pin_hash AS pinHash, is_active AS isActive FROM users WHERE username = ?'
     )
-    .get(input.username) as (SessionUser & { pinHash: string; isActive: number }) | undefined
+    .get(username) as (SessionUser & { pinHash: string; isActive: number }) | undefined
 
   if (!row || !row.isActive || !bcrypt.compareSync(input.pin, row.pinHash)) {
-    const count = (fail?.count ?? 0) + 1
-    failures.set(
-      key,
-      count >= MAX_ATTEMPTS ? { count: 0, until: Date.now() + LOCKOUT_MS } : { count, until: 0 }
-    )
+    recordFailure(username)
     throw new AppError('UNAUTHENTICATED', 'Wrong username or PIN.')
   }
-  failures.delete(key)
+  getSqlite().prepare('DELETE FROM login_attempts WHERE username = ?').run(username)
   const session = toSession(row)
   setSessionUser(session)
   audit(session.id, 'login', 'users', session.id)
+  log.info('Signed in', { username: session.username, role: session.role })
   return session
 }
 
@@ -102,6 +133,9 @@ export function logout(): void {
 }
 
 export function changePin(input: ChangePinInput, actor: SessionUser): void {
+  if (actor.role === 'owner' && !OWNER_PIN_RE.test(input.newPin)) {
+    throw new AppError('VALIDATION', OWNER_PIN_MESSAGE, 'newPin')
+  }
   const db = getSqlite()
   const row = db.prepare('SELECT pin_hash AS pinHash FROM users WHERE id = ?').get(actor.id) as
     { pinHash: string } | undefined
@@ -156,6 +190,9 @@ export function updateUser(input: UserUpdateInput, actor: SessionUser): User {
     const losesOwner = before.role === 'owner' && before.isActive && (role !== 'owner' || !isActive)
     if (losesOwner && activeOwnerCount() <= 1) {
       throw rule('Keep at least one active owner account.')
+    }
+    if (input.pin && role === 'owner' && !OWNER_PIN_RE.test(input.pin)) {
+      throw new AppError('VALIDATION', OWNER_PIN_MESSAGE, 'pin')
     }
     db.prepare('UPDATE users SET role = ?, is_active = ? WHERE id = ?').run(
       role,

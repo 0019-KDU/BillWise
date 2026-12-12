@@ -1,7 +1,7 @@
 import { PlusOutlined, SearchOutlined } from '@ant-design/icons'
 import { Button, Card, DatePicker, Input, Select, Space, Switch, Typography } from 'antd'
 import dayjs from 'dayjs'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../../api'
 import { BillTable } from '../../components/BillTable'
@@ -13,6 +13,9 @@ import { useQuery } from '../../hooks/useQuery'
 import { PaymentFormModal } from '../payments/PaymentFormModal'
 import { BillFormModal } from './BillFormModal'
 import { BILL_STATUSES, BILL_STATUS_LABELS, type BillStatus } from '@shared/constants'
+import { t } from '../../i18n'
+
+const PAGE_SIZE = 25
 
 export function BillsPage(): JSX.Element {
   const { isOwner } = useAuth()
@@ -29,33 +32,40 @@ export function BillsPage(): JSX.Element {
   const [adding, setAdding] = useState(params.get('new') === '1')
   const [paying, setPaying] = useState<number | null>(null)
 
+  const [page, setPage] = useState(1)
+  // Back to the first page whenever a filter changes.
+  useEffect(() => setPage(1), [supplierId, status, month, due, search, includeVoid])
+
   const { data, loading, reload } = useQuery(
     () =>
-      api.bills.list({
+      api.bills.page({
         supplierId: supplierId ?? undefined,
         status,
         month,
         dueFrom: due?.from,
         dueTo: due?.to,
         search: search || undefined,
-        includeVoid
+        includeVoid,
+        page,
+        pageSize: PAGE_SIZE
       }),
-    [supplierId, status, month, due, search, includeVoid]
+    [supplierId, status, month, due, search, includeVoid, page]
   )
-  const totalBalance = (data ?? []).filter((b) => !b.isVoid).reduce((s, b) => s + b.balance, 0)
+  const totalBalance = data?.totalBalance ?? 0
 
   return (
     <>
       <PageHeader
-        title="Bills"
+        title={t('Bills')}
         subtitle={
           <>
-            {data?.length ?? 0} bills · balance left to pay <Money value={totalBalance} strong />
+            {data?.total ?? 0} {t('bills · balance left to pay')}{' '}
+            <Money value={totalBalance} strong />
           </>
         }
         extra={
           <Button type="primary" icon={<PlusOutlined />} onClick={() => setAdding(true)}>
-            Add bill
+            {t('Add bill')}
           </Button>
         }
       />
@@ -64,28 +74,28 @@ export function BillsPage(): JSX.Element {
           <SupplierSelect
             allowClear
             includeInactive
-            placeholder="All suppliers"
+            placeholder={t('All suppliers')}
             style={{ width: 220 }}
             value={supplierId}
             onChange={(v) => setSupplierId(v)}
           />
           <Select
             allowClear
-            placeholder="Any status"
+            placeholder={t('Any status')}
             style={{ width: 150 }}
             value={status}
             onChange={setStatus}
-            options={BILL_STATUSES.map((s) => ({ value: s, label: BILL_STATUS_LABELS[s] }))}
+            options={BILL_STATUSES.map((s) => ({ value: s, label: t(BILL_STATUS_LABELS[s]) }))}
           />
           <DatePicker
             picker="month"
-            placeholder="Invoice month"
+            placeholder={t('Invoice month')}
             format="MMM YYYY"
             value={month ? dayjs(`${month}-01`) : null}
             onChange={(d) => setMonth(d ? d.format('YYYY-MM') : undefined)}
           />
           <DatePicker.RangePicker
-            placeholder={['Due from', 'Due to']}
+            placeholder={[t('Due from'), t('Due to')]}
             format="DD/MM/YYYY"
             value={due ? [dayjs(due.from), dayjs(due.to)] : null}
             onChange={(r) =>
@@ -99,18 +109,19 @@ export function BillsPage(): JSX.Element {
           <Input
             allowClear
             prefix={<SearchOutlined />}
-            placeholder="Invoice number"
+            placeholder={t('Invoice number')}
             style={{ width: 180 }}
             onChange={(e) => setSearch(e.target.value)}
           />
           <Space>
             <Switch size="small" checked={includeVoid} onChange={setIncludeVoid} />
-            <Typography.Text>Show void</Typography.Text>
+            <Typography.Text>{t('Show void')}</Typography.Text>
           </Space>
         </Space>
         <BillTable
-          bills={data}
+          bills={data?.rows}
           loading={loading}
+          serverPaging={{ page, pageSize: PAGE_SIZE, total: data?.total ?? 0, onChange: setPage }}
           onPay={isOwner ? (b) => setPaying(b.id) : undefined}
         />
       </Card>

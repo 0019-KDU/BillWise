@@ -2,6 +2,7 @@ import { Select } from 'antd'
 import { api } from '../api'
 import { useQuery } from '../hooks/useQuery'
 import type { Supplier } from '@shared/types'
+import { t } from '../i18n'
 
 interface Props {
   value?: number | null
@@ -29,13 +30,13 @@ export function SupplierSelect({
       showSearch
       allowClear={allowClear}
       loading={loading}
-      placeholder={placeholder ?? 'Choose a supplier'}
+      placeholder={placeholder ?? t('Choose a supplier')}
       style={style ?? { width: '100%' }}
       optionFilterProp="label"
       value={value ?? undefined}
       options={(data ?? []).map((s) => ({
         value: s.id,
-        label: s.isActive ? s.name : `${s.name} (inactive)`
+        label: s.isActive ? s.name : t('{name} (inactive)', { name: s.name })
       }))}
       onChange={(v?: number) =>
         onChange?.(

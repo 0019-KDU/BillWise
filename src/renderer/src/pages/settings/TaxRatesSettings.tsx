@@ -20,6 +20,7 @@ import { useQuery } from '../../hooks/useQuery'
 import { formatDate, todayIso } from '@shared/dates'
 import { taxRateInput } from '@shared/schemas'
 import type { TaxRate } from '@shared/types'
+import { t } from '../../i18n'
 
 /** Rates are kept with start dates so old months still calculate with the rate that applied then. */
 export function TaxRatesSettings(): JSX.Element {
@@ -50,7 +51,7 @@ export function TaxRatesSettings(): JSX.Element {
     setBusy(true)
     try {
       await api.settings.saveTaxRate(payload)
-      message.success('Tax rate saved.')
+      message.success(t('Tax rate saved.'))
       setEditing(undefined)
       void reload()
     } catch (err) {
@@ -62,10 +63,10 @@ export function TaxRatesSettings(): JSX.Element {
 
   return (
     <Card
-      title="Tax rates"
+      title={t('Tax rates')}
       extra={
         <Button type="primary" icon={<PlusOutlined />} onClick={() => open(null)}>
-          Add rate
+          {t('Add rate')}
         </Button>
       }
     >
@@ -73,7 +74,9 @@ export function TaxRatesSettings(): JSX.Element {
         type="info"
         showIcon
         style={{ marginBottom: 16 }}
-        message="When the rate changes, add a new rate with the date it starts. Do not edit the old one: past months keep using the rate that applied then."
+        message={t(
+          'When the rate changes, add a new rate with the date it starts. Do not edit the old one: past months keep using the rate that applied then.'
+        )}
       />
       <Table<TaxRate>
         rowKey="id"
@@ -81,9 +84,9 @@ export function TaxRatesSettings(): JSX.Element {
         dataSource={data}
         pagination={false}
         columns={[
-          { title: 'Name', dataIndex: 'name' },
-          { title: 'Rate', dataIndex: 'ratePercent', render: (v) => `${v}%` },
-          { title: 'Starts on', dataIndex: 'effectiveFrom', render: (v) => formatDate(v) },
+          { title: t('Name'), dataIndex: 'name' },
+          { title: t('Rate'), dataIndex: 'ratePercent', render: (v) => `${v}%` },
+          { title: t('Starts on'), dataIndex: 'effectiveFrom', render: (v) => formatDate(v) },
           {
             title: '',
             key: 'a',
@@ -91,10 +94,10 @@ export function TaxRatesSettings(): JSX.Element {
             render: (_, r) => (
               <Space>
                 <Button size="small" onClick={() => open(r)}>
-                  Edit
+                  {t('Edit')}
                 </Button>
                 <Popconfirm
-                  title="Delete this rate?"
+                  title={t('Delete this rate?')}
                   onConfirm={() =>
                     api.settings
                       .deleteTaxRate({ id: r.id })
@@ -103,7 +106,7 @@ export function TaxRatesSettings(): JSX.Element {
                   }
                 >
                   <Button size="small" danger>
-                    Delete
+                    {t('Delete')}
                   </Button>
                 </Popconfirm>
               </Space>
@@ -112,7 +115,7 @@ export function TaxRatesSettings(): JSX.Element {
         ]}
       />
       <Modal
-        title={editing ? 'Edit tax rate' : 'Add tax rate'}
+        title={editing ? t('Edit tax rate') : t('Add tax rate')}
         open={editing !== undefined}
         onOk={save}
         onCancel={() => setEditing(undefined)}
@@ -120,13 +123,13 @@ export function TaxRatesSettings(): JSX.Element {
         destroyOnHidden
       >
         <Form form={form} layout="vertical">
-          <Form.Item name="name" label="Name" rules={[{ required: true }]}>
-            <Input placeholder="e.g. VAT" />
+          <Form.Item name="name" label={t('Name')} rules={[{ required: true }]}>
+            <Input placeholder={t('e.g. VAT')} />
           </Form.Item>
-          <Form.Item name="ratePercent" label="Rate" rules={[{ required: true }]}>
+          <Form.Item name="ratePercent" label={t('Rate')} rules={[{ required: true }]}>
             <InputNumber min={0} max={100} step={0.5} suffix="%" style={{ width: 200 }} />
           </Form.Item>
-          <Form.Item name="effectiveFrom" label="Starts on" rules={[{ required: true }]}>
+          <Form.Item name="effectiveFrom" label={t('Starts on')} rules={[{ required: true }]}>
             <DateInput />
           </Form.Item>
         </Form>

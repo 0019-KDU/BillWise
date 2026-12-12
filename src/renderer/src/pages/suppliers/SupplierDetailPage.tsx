@@ -28,6 +28,7 @@ import { PaymentTable } from '../payments/PaymentTable'
 import { SupplierFormModal } from './SupplierFormModal'
 import { formatDate } from '@shared/dates'
 import type { Cheque } from '@shared/types'
+import { t } from '../../i18n'
 
 export function SupplierDetailPage(): JSX.Element {
   const id = Number(useParams().id)
@@ -52,7 +53,7 @@ export function SupplierDetailPage(): JSX.Element {
     void cheques.reload()
   }
 
-  if (supplier.error) return <Result status="404" title="Supplier not found" />
+  if (supplier.error) return <Result status="404" title={t('Supplier not found')} />
   const s = supplier.data
 
   return (
@@ -66,7 +67,7 @@ export function SupplierDetailPage(): JSX.Element {
               onClick={() => navigate('/suppliers')}
             />
             {s?.name}
-            {s && !s.isActive && <Tag>Inactive</Tag>}
+            {s && !s.isActive && <Tag>{t('Inactive')}</Tag>}
           </Space>
         }
         extra={
@@ -76,12 +77,12 @@ export function SupplierDetailPage(): JSX.Element {
                 icon={<FileTextOutlined />}
                 onClick={() => navigate(`/reports?tab=statement&supplierId=${id}`)}
               >
-                Statement
+                {t('Statement')}
               </Button>
             )}
             {isOwner && (
               <Button icon={<EditOutlined />} onClick={() => setEditing(true)}>
-                Edit
+                {t('Edit')}
               </Button>
             )}
             <Button
@@ -90,7 +91,7 @@ export function SupplierDetailPage(): JSX.Element {
               onClick={() => setAddingBill(true)}
               disabled={!s?.isActive}
             >
-              Add bill
+              {t('Add bill')}
             </Button>
           </>
         }
@@ -98,13 +99,13 @@ export function SupplierDetailPage(): JSX.Element {
       <Row gutter={16} style={{ marginBottom: 16 }}>
         <Col span={8}>
           <Card loading={supplier.loading}>
-            <Statistic title="Total owed" value={money(s?.outstanding)} />
+            <Statistic title={t('Total owed')} value={money(s?.outstanding)} />
           </Card>
         </Col>
         <Col span={8}>
           <Card loading={supplier.loading}>
             <Statistic
-              title="Overdue"
+              title={t('Overdue')}
               value={money(s?.overdue)}
               valueStyle={{ color: s?.overdue ? '#cf1322' : undefined }}
             />
@@ -112,19 +113,19 @@ export function SupplierDetailPage(): JSX.Element {
         </Col>
         <Col span={8}>
           <Card loading={supplier.loading}>
-            <Statistic title="Open bills" value={s?.openBills ?? 0} />
+            <Statistic title={t('Open bills')} value={s?.openBills ?? 0} />
           </Card>
         </Col>
       </Row>
       <Card style={{ marginBottom: 16 }} loading={supplier.loading}>
         {s && (
           <Descriptions column={3} size="small">
-            <Descriptions.Item label="Contact">{s.contactPerson}</Descriptions.Item>
-            <Descriptions.Item label="Phone">{s.phone}</Descriptions.Item>
-            <Descriptions.Item label="Email">{s.email}</Descriptions.Item>
-            <Descriptions.Item label="Tax reg. no.">{s.taxRegNo}</Descriptions.Item>
-            <Descriptions.Item label="Credit days">{s.creditDays}</Descriptions.Item>
-            <Descriptions.Item label="Address">{s.address}</Descriptions.Item>
+            <Descriptions.Item label={t('Contact')}>{s.contactPerson}</Descriptions.Item>
+            <Descriptions.Item label={t('Phone')}>{s.phone}</Descriptions.Item>
+            <Descriptions.Item label={t('Email')}>{s.email}</Descriptions.Item>
+            <Descriptions.Item label={t('Tax reg. no.')}>{s.taxRegNo}</Descriptions.Item>
+            <Descriptions.Item label={t('Credit days')}>{s.creditDays}</Descriptions.Item>
+            <Descriptions.Item label={t('Address')}>{s.address}</Descriptions.Item>
           </Descriptions>
         )}
       </Card>
@@ -133,7 +134,7 @@ export function SupplierDetailPage(): JSX.Element {
           items={[
             {
               key: 'bills',
-              label: `Bills (${bills.data?.length ?? 0})`,
+              label: t('Bills ({count})', { count: bills.data?.length ?? 0 }),
               children: (
                 <BillTable
                   bills={bills.data}
@@ -145,7 +146,7 @@ export function SupplierDetailPage(): JSX.Element {
             },
             {
               key: 'payments',
-              label: `Payments (${payments.data?.length ?? 0})`,
+              label: t('Payments ({count})', { count: payments.data?.length ?? 0 }),
               children: (
                 <PaymentTable
                   payments={payments.data}
@@ -156,7 +157,7 @@ export function SupplierDetailPage(): JSX.Element {
             },
             {
               key: 'cheques',
-              label: `Cheques (${cheques.data?.length ?? 0})`,
+              label: t('Cheques ({count})', { count: cheques.data?.length ?? 0 }),
               children: (
                 <Table<Cheque>
                   rowKey="id"
@@ -164,18 +165,22 @@ export function SupplierDetailPage(): JSX.Element {
                   dataSource={cheques.data}
                   pagination={{ pageSize: 25, hideOnSinglePage: true }}
                   columns={[
-                    { title: 'Cheque no.', dataIndex: 'chequeNo' },
-                    { title: 'Bank', dataIndex: 'bank' },
-                    { title: 'Cheque date', dataIndex: 'chequeDate', render: (v) => formatDate(v) },
-                    { title: 'Invoice', dataIndex: 'invoiceNo' },
+                    { title: t('Cheque no.'), dataIndex: 'chequeNo' },
+                    { title: t('Bank'), dataIndex: 'bank' },
                     {
-                      title: 'Amount',
+                      title: t('Cheque date'),
+                      dataIndex: 'chequeDate',
+                      render: (v) => formatDate(v)
+                    },
+                    { title: t('Invoice'), dataIndex: 'invoiceNo' },
+                    {
+                      title: t('Amount'),
                       dataIndex: 'amount',
                       align: 'right',
                       render: (v) => <Money value={v} />
                     },
                     {
-                      title: 'Status',
+                      title: t('Status'),
                       dataIndex: 'status',
                       render: (v) => <ChequeStatusTag status={v} />
                     }

@@ -5,6 +5,7 @@ import { Money } from './Money'
 import { BillStatusTag } from './tags'
 import { formatDate, daysBetween, todayIso } from '@shared/dates'
 import type { Bill } from '@shared/types'
+import { t } from '../i18n'
 
 interface Props {
   bills: Bill[] | undefined
@@ -14,15 +15,17 @@ interface Props {
   onPay?: (bill: Bill) => void
   extraColumns?: ColumnsType<Bill>
   pageSize?: number | false
+  /** Pages loaded from the database one at a time (the Bills screen). */
+  serverPaging?: { page: number; pageSize: number; total: number; onChange: (page: number) => void }
 }
 
 export function dueText(bill: Bill): string {
   if (bill.isVoid || bill.balance <= 0) return ''
   const days = daysBetween(todayIso(), bill.dueDate)
-  if (days === 0) return 'due today'
+  if (days === 0) return t('due today')
   return days > 0
-    ? `in ${days} day${days === 1 ? '' : 's'}`
-    : `${-days} day${days === -1 ? '' : 's'} late`
+    ? t(days === 1 ? 'in {days} day' : 'in {days} days', { days })
+    : t(days === -1 ? '{days} day late' : '{days} days late', { days: -days })
 }
 
 export function BillTable({
@@ -32,12 +35,13 @@ export function BillTable({
   compact,
   onPay,
   extraColumns,
-  pageSize = 20
+  pageSize = 20,
+  serverPaging
 }: Props): JSX.Element {
   const navigate = useNavigate()
   const columns: ColumnsType<Bill> = [
     {
-      title: 'Invoice',
+      title: t('Invoice'),
       dataIndex: 'invoiceNo',
       render: (v, b) => (
         <Typography.Link onClick={() => navigate(`/bills/${b.id}`)}>{v}</Typography.Link>
@@ -47,7 +51,7 @@ export function BillTable({
       ? []
       : [
           {
-            title: 'Supplier',
+            title: t('Supplier'),
             dataIndex: 'supplierName',
             render: (v: string, b: Bill) => (
               <Typography.Link onClick={() => navigate(`/suppliers/${b.supplierId}`)}>
@@ -59,12 +63,16 @@ export function BillTable({
     ...(compact
       ? []
       : [
-          { title: 'Invoice date', dataIndex: 'invoiceDate', render: (v: string) => formatDate(v) }
+          {
+            title: t('Invoice date'),
+            dataIndex: 'invoiceDate',
+            render: (v: string) => formatDate(v)
+          }
         ]),
     {
-      title: 'Due date',
+      title: t('Due date'),
       dataIndex: 'dueDate',
-      sorter: (a, b) => a.dueDate.localeCompare(b.dueDate),
+      sorter: serverPaging ? undefined : (a, b) => a.dueDate.localeCompare(b.dueDate),
       render: (v: string, b) => (
         <span>
           {formatDate(v)}{' '}
@@ -78,25 +86,29 @@ export function BillTable({
       ? []
       : [
           {
-            title: 'Total',
+            title: t('Total'),
             dataIndex: 'total',
             align: 'right' as const,
             render: (v: number) => <Money value={v} />
           },
           {
-            title: 'Paid',
+            title: t('Paid'),
             dataIndex: 'paidAmount',
             align: 'right' as const,
             render: (v: number) => <Money value={v} />
           }
         ]),
     {
-      title: 'Balance',
+      title: t('Balance'),
       dataIndex: 'balance',
       align: 'right',
       render: (v: number, b) => <Money value={b.isVoid ? 0 : v} strong danger={b.isOverdue} />
     },
-    { title: 'Status', dataIndex: 'status', render: (s) => <BillStatusTag status={s} /> },
+    {
+      title: t('Status'),
+      dataIndex: 'status',
+      render: (s, b) => <BillStatusTag status={s} overdue={b.isOverdue} />
+    },
     ...(extraColumns ?? []),
     ...(onPay
       ? [
@@ -107,7 +119,7 @@ export function BillTable({
             render: (_: unknown, b: Bill) =>
               !b.isVoid && b.balance > 0 ? (
                 <Button size="small" type="primary" onClick={() => onPay(b)}>
-                  Pay
+                  {t('Pay')}
                 </Button>
               ) : null
           }
@@ -121,7 +133,20 @@ export function BillTable({
       loading={loading}
       dataSource={bills}
       columns={columns}
-      pagination={pageSize ? { pageSize, hideOnSinglePage: true, showSizeChanger: false } : false}
+      pagination={
+        serverPaging
+          ? {
+              current: serverPaging.page,
+              pageSize: serverPaging.pageSize,
+              total: serverPaging.total,
+              onChange: serverPaging.onChange,
+              hideOnSinglePage: true,
+              showSizeChanger: false
+            }
+          : pageSize
+            ? { pageSize, hideOnSinglePage: true, showSizeChanger: false }
+            : false
+      }
       rowClassName={(b) => (b.isVoid ? 'row-void' : b.isOverdue ? 'row-overdue' : '')}
     />
   )

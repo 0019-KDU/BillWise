@@ -1,5 +1,6 @@
 import { Form, Input, Modal, Typography } from 'antd'
 import { useState, type ReactNode } from 'react'
+import { t } from '../i18n'
 
 interface Props {
   open: boolean
@@ -47,8 +48,8 @@ export function ReasonModal({
       <Form form={form} layout="vertical" preserve={false}>
         <Form.Item
           name="reason"
-          label="Reason"
-          rules={[{ required: true, whitespace: true, message: 'Give a reason' }]}
+          label={t('Reason')}
+          rules={[{ required: true, whitespace: true, message: t('Give a reason') }]}
         >
           <Input.TextArea rows={3} autoFocus maxLength={300} showCount />
         </Form.Item>

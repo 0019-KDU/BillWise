@@ -2,6 +2,8 @@ import { App, Form, Input, Modal } from 'antd'
 import { api } from '../../api'
 import { checkWith, showFormError } from '../../components/forms'
 import { changePinInput } from '@shared/schemas'
+import { useAuth } from '../../context/AuthContext'
+import { t } from '../../i18n'
 
 export function ChangePinModal({
   open,
@@ -12,18 +14,19 @@ export function ChangePinModal({
 }): JSX.Element {
   const [form] = Form.useForm()
   const { message } = App.useApp()
+  const { isOwner } = useAuth()
 
   const submit = async (): Promise<void> => {
     const values = await form.validateFields()
     if (values.newPin !== values.confirmPin) {
-      form.setFields([{ name: 'confirmPin', errors: ['The PINs do not match'] }])
+      form.setFields([{ name: 'confirmPin', errors: [t('The PINs do not match')] }])
       return
     }
     const payload = { currentPin: values.currentPin, newPin: values.newPin }
     if (!checkWith(changePinInput, payload, form, message)) return
     try {
       await api.auth.changePin(payload)
-      message.success('Your PIN has been changed.')
+      message.success(t('Your PIN has been changed.'))
       form.resetFields()
       onClose()
     } catch (err) {
@@ -33,21 +36,25 @@ export function ChangePinModal({
 
   return (
     <Modal
-      title="Change my PIN"
+      title={t('Change my PIN')}
       open={open}
       onOk={submit}
       onCancel={onClose}
-      okText="Change PIN"
+      okText={t('Change PIN')}
       destroyOnHidden
     >
       <Form form={form} layout="vertical" preserve={false}>
-        <Form.Item name="currentPin" label="Current PIN" rules={[{ required: true }]}>
+        <Form.Item name="currentPin" label={t('Current PIN')} rules={[{ required: true }]}>
           <Input.Password inputMode="numeric" maxLength={8} />
         </Form.Item>
-        <Form.Item name="newPin" label="New PIN (4 to 8 digits)" rules={[{ required: true }]}>
+        <Form.Item
+          name="newPin"
+          label={isOwner ? t('New PIN (6 to 8 digits)') : t('New PIN (4 to 8 digits)')}
+          rules={[{ required: true }]}
+        >
           <Input.Password inputMode="numeric" maxLength={8} />
         </Form.Item>
-        <Form.Item name="confirmPin" label="Repeat new PIN" rules={[{ required: true }]}>
+        <Form.Item name="confirmPin" label={t('Repeat new PIN')} rules={[{ required: true }]}>
           <Input.Password inputMode="numeric" maxLength={8} />
         </Form.Item>
       </Form>

@@ -23,6 +23,8 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useSettings } from '../context/SettingsContext'
 import { ChangePinModal } from '../pages/auth/ChangePinModal'
+import { ErrorBoundary } from './ErrorBoundary'
+import { LanguageSwitch, t } from '../i18n'
 
 type Item = Required<MenuProps>['items'][number] & { ownerOnly?: boolean }
 
@@ -64,13 +66,13 @@ function menuItems(isOwner: boolean): Item[] {
   const out: Item[] = []
   const groups = new Map<string, Item[]>()
   for (const i of visible) {
-    const item: Item = { key: i.key, label: i.label, icon: i.icon }
+    const item: Item = { key: i.key, label: t(i.label), icon: i.icon }
     if (!i.group) out.push(item)
     else {
       if (!groups.has(i.group)) {
         const children: Item[] = []
         groups.set(i.group, children)
-        out.push({ type: 'group', key: `g-${i.group}`, label: i.group, children } as Item)
+        out.push({ type: 'group', key: `g-${i.group}`, label: t(i.group), children } as Item)
       }
       groups.get(i.group)!.push(item)
     }
@@ -92,22 +94,36 @@ export function AppLayout({ children }: { children: ReactNode }): JSX.Element {
   const navigate = useNavigate()
   const location = useLocation()
   const [pinOpen, setPinOpen] = useState(false)
+  // On narrow windows (small laptops) the menu folds to icons to leave room for the page.
+  const [collapsed, setCollapsed] = useState(false)
   const { token } = theme.useToken()
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
       <Layout.Sider
         width={220}
+        collapsedWidth={64}
+        breakpoint="lg"
+        collapsible
+        collapsed={collapsed}
+        onCollapse={setCollapsed}
         theme="light"
         style={{ borderRight: `1px solid ${token.colorBorderSecondary}` }}
       >
-        <div style={{ padding: '18px 20px 10px' }}>
+        <div
+          style={{
+            padding: collapsed ? '18px 0 10px' : '18px 20px 10px',
+            textAlign: collapsed ? 'center' : undefined
+          }}
+        >
           <Typography.Title level={4} style={{ margin: 0, color: token.colorPrimary }}>
-            BillWise
+            {collapsed ? 'BW' : 'BillWise'}
           </Typography.Title>
-          <Typography.Text type="secondary" ellipsis style={{ fontSize: 12 }}>
-            {settings?.shopName || 'Hardware shop'}
-          </Typography.Text>
+          {!collapsed && (
+            <Typography.Text type="secondary" ellipsis style={{ fontSize: 12 }}>
+              {settings?.shopName || t('Hardware shop')}
+            </Typography.Text>
+          )}
         </div>
         <Menu
           mode="inline"
@@ -129,29 +145,34 @@ export function AppLayout({ children }: { children: ReactNode }): JSX.Element {
             height: 52
           }}
         >
-          <Dropdown
-            menu={{
-              items: [
-                { key: 'pin', icon: <KeyOutlined />, label: 'Change my PIN' },
-                ...(isOwner ? [{ key: 'users', icon: <TeamOutlined />, label: 'Users' }] : []),
-                { type: 'divider' as const },
-                { key: 'logout', icon: <LogoutOutlined />, label: 'Sign out', danger: true }
-              ],
-              onClick: ({ key }) => {
-                if (key === 'pin') setPinOpen(true)
-                if (key === 'users') navigate('/settings?tab=users')
-                if (key === 'logout') void logout()
-              }
-            }}
-          >
-            <Space style={{ cursor: 'pointer' }}>
-              <UserOutlined />
-              <Typography.Text strong>{user?.username}</Typography.Text>
-              <Tag color={isOwner ? 'purple' : 'cyan'}>{isOwner ? 'Owner' : 'Staff'}</Tag>
-            </Space>
-          </Dropdown>
+          <Space size="large">
+            <LanguageSwitch size="small" />
+            <Dropdown
+              menu={{
+                items: [
+                  { key: 'pin', icon: <KeyOutlined />, label: t('Change my PIN') },
+                  ...(isOwner ? [{ key: 'users', icon: <TeamOutlined />, label: t('Users') }] : []),
+                  { type: 'divider' as const },
+                  { key: 'logout', icon: <LogoutOutlined />, label: t('Sign out'), danger: true }
+                ],
+                onClick: ({ key }) => {
+                  if (key === 'pin') setPinOpen(true)
+                  if (key === 'users') navigate('/settings?tab=users')
+                  if (key === 'logout') void logout()
+                }
+              }}
+            >
+              <Space style={{ cursor: 'pointer' }}>
+                <UserOutlined />
+                <Typography.Text strong>{user?.username}</Typography.Text>
+                <Tag color={isOwner ? 'purple' : 'cyan'}>{isOwner ? t('Owner') : t('Staff')}</Tag>
+              </Space>
+            </Dropdown>
+          </Space>
         </Layout.Header>
-        <Layout.Content style={{ padding: 24, overflow: 'auto' }}>{children}</Layout.Content>
+        <Layout.Content style={{ padding: 24, overflow: 'auto' }}>
+          <ErrorBoundary resetKey={location.pathname}>{children}</ErrorBoundary>
+        </Layout.Content>
       </Layout>
       <ChangePinModal open={pinOpen} onClose={() => setPinOpen(false)} />
     </Layout>

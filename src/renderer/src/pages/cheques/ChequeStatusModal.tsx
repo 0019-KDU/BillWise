@@ -1,3 +1,4 @@
+import dayjs from 'dayjs'
 import { Alert, App, Form, Input, Modal } from 'antd'
 import { useEffect, useState } from 'react'
 import { api } from '../../api'
@@ -8,6 +9,7 @@ import { CHEQUE_STATUS_LABELS, type ChequeStatus } from '@shared/constants'
 import { todayIso } from '@shared/dates'
 import { chequeStatusInput } from '@shared/schemas'
 import type { Cheque } from '@shared/types'
+import { t } from '../../i18n'
 
 interface Props {
   cheque: Cheque | null
@@ -37,7 +39,9 @@ export function ChequeStatusModal({ cheque, status, onClose, onSaved }: Props): 
     setBusy(true)
     try {
       await api.cheques.setStatus(payload)
-      message.success(`Cheque marked ${CHEQUE_STATUS_LABELS[status].toLowerCase()}.`)
+      message.success(
+        t('Cheque marked {status}.', { status: t(CHEQUE_STATUS_LABELS[status]).toLowerCase() })
+      )
       onSaved()
     } catch (err) {
       showFormError(form, err, message)
@@ -55,13 +59,16 @@ export function ChequeStatusModal({ cheque, status, onClose, onSaved }: Props): 
     <Modal
       title={
         status
-          ? `Mark cheque ${cheque?.chequeNo} as ${CHEQUE_STATUS_LABELS[status].toLowerCase()}`
+          ? t('Mark cheque {chequeNo} as {status}', {
+              chequeNo: cheque?.chequeNo ?? '',
+              status: t(CHEQUE_STATUS_LABELS[status]).toLowerCase()
+            })
           : ''
       }
       open={open}
       onOk={submit}
       onCancel={onClose}
-      okText="Confirm"
+      okText={t('Confirm')}
       okButtonProps={{ loading: busy, danger: status === 'bounced' || status === 'cancelled' }}
       destroyOnHidden
     >
@@ -75,20 +82,23 @@ export function ChequeStatusModal({ cheque, status, onClose, onSaved }: Props): 
           type="warning"
           showIcon
           style={{ marginBottom: 16 }}
-          message={`The payment for invoice ${cheque?.invoiceNo} will be reversed and the bill will be unpaid again.`}
+          message={t(
+            'The payment for invoice {invoiceNo} will be reversed and the bill will be unpaid again.',
+            { invoiceNo: cheque?.invoiceNo ?? '' }
+          )}
         />
       )}
       <Form form={form} layout="vertical">
-        <Form.Item name="date" label="Date" rules={[{ required: true }]}>
-          <DateInput />
+        <Form.Item name="date" label={t('Date')} rules={[{ required: true }]}>
+          <DateInput disabledDate={(d) => d.isAfter(dayjs(), 'day')} />
         </Form.Item>
         {status === 'bounced' && (
           <Form.Item
             name="reason"
-            label="Why did it bounce?"
-            rules={[{ required: true, message: 'Give the reason' }]}
+            label={t('Why did it bounce?')}
+            rules={[{ required: true, message: t('Give the reason') }]}
           >
-            <Input.TextArea rows={2} placeholder="e.g. Insufficient funds" />
+            <Input.TextArea rows={2} placeholder={t('e.g. Insufficient funds')} />
           </Form.Item>
         )}
       </Form>

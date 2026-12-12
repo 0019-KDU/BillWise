@@ -8,6 +8,8 @@ body,
 body {
   font-family:
     'Segoe UI',
+    'Nirmala UI',
+    'Iskoola Pota',
     -apple-system,
     BlinkMacSystemFont,
     Roboto,
@@ -15,6 +17,12 @@ body {
     Arial,
     sans-serif;
   background: #f5f5f5;
+}
+
+.auth-language {
+  position: absolute;
+  top: 16px;
+  right: 16px;
 }
 
 .auth-screen {

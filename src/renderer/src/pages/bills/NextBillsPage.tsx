@@ -11,6 +11,7 @@ import { useQuery } from '../../hooks/useQuery'
 import { PaymentFormModal } from '../payments/PaymentFormModal'
 import { formatDate } from '@shared/dates'
 import type { BillToPay } from '@shared/api'
+import { t } from '../../i18n'
 
 /** Unpaid bills by due date with a running total, so the owner can plan cash. */
 export function NextBillsPage(): JSX.Element {
@@ -23,10 +24,10 @@ export function NextBillsPage(): JSX.Element {
   return (
     <>
       <PageHeader
-        title="Next bills to pay"
+        title={t('Next bills to pay')}
         subtitle={
           <>
-            {data?.length ?? 0} unpaid bills · total <Money value={total} strong />
+            {data?.length ?? 0} {t('unpaid bills · total')} <Money value={total} strong />
           </>
         }
       />
@@ -39,7 +40,7 @@ export function NextBillsPage(): JSX.Element {
           rowClassName={(b) => (b.isOverdue ? 'row-overdue' : '')}
           columns={[
             {
-              title: 'Due date',
+              title: t('Due date'),
               dataIndex: 'dueDate',
               render: (v, b) => (
                 <span>
@@ -53,23 +54,27 @@ export function NextBillsPage(): JSX.Element {
                 </span>
               )
             },
-            { title: 'Supplier', dataIndex: 'supplierName' },
+            { title: t('Supplier'), dataIndex: 'supplierName' },
             {
-              title: 'Invoice',
+              title: t('Invoice'),
               dataIndex: 'invoiceNo',
               render: (v, b) => (
                 <Typography.Link onClick={() => navigate(`/bills/${b.id}`)}>{v}</Typography.Link>
               )
             },
-            { title: 'Status', dataIndex: 'status', render: (s) => <BillStatusTag status={s} /> },
             {
-              title: 'Balance',
+              title: t('Status'),
+              dataIndex: 'status',
+              render: (s, b) => <BillStatusTag status={s} overdue={b.isOverdue} />
+            },
+            {
+              title: t('Balance'),
               dataIndex: 'balance',
               align: 'right',
               render: (v) => <Money value={v} />
             },
             {
-              title: 'Running total',
+              title: t('Running total'),
               dataIndex: 'runningTotal',
               align: 'right',
               render: (v) => <Money value={v} strong />
@@ -82,7 +87,7 @@ export function NextBillsPage(): JSX.Element {
                     width: 80,
                     render: (_: unknown, b: BillToPay) => (
                       <Button size="small" type="primary" onClick={() => setPaying(b.id)}>
-                        Pay
+                        {t('Pay')}
                       </Button>
                     )
                   }

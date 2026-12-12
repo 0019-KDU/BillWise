@@ -12,6 +12,7 @@ export type AuditAction =
   | 'lock'
   | 'unlock'
   | 'login'
+  | 'login_failed'
   | 'logout'
   | 'backup'
   | 'restore'

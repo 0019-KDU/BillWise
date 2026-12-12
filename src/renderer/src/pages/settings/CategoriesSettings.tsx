@@ -5,6 +5,7 @@ import { api, errorMessage } from '../../api'
 import { useSettings } from '../../context/SettingsContext'
 import { useQuery } from '../../hooks/useQuery'
 import type { ExpenseCategory } from '@shared/types'
+import { t } from '../../i18n'
 
 export function CategoriesSettings(): JSX.Element {
   const { message } = App.useApp()
@@ -49,7 +50,7 @@ export function CategoriesSettings(): JSX.Element {
         expensePaymentMethods: methods
       })
       await reloadSettings()
-      message.success('Payment methods saved.')
+      message.success(t('Payment methods saved.'))
     } catch (err) {
       message.error(errorMessage(err))
     }
@@ -58,10 +59,10 @@ export function CategoriesSettings(): JSX.Element {
   return (
     <Row gutter={16}>
       <Col span={14}>
-        <Card title="Expense categories">
+        <Card title={t('Expense categories')}>
           <Space.Compact style={{ width: '100%', marginBottom: 16 }}>
             <Input
-              placeholder="New category name"
+              placeholder={t('New category name')}
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
             />
@@ -74,7 +75,7 @@ export function CategoriesSettings(): JSX.Element {
                 setNewName('')
               }}
             >
-              Add
+              {t('Add')}
             </Button>
           </Space.Compact>
           <Table<ExpenseCategory>
@@ -85,7 +86,7 @@ export function CategoriesSettings(): JSX.Element {
             pagination={false}
             columns={[
               {
-                title: 'Name',
+                title: t('Name'),
                 dataIndex: 'name',
                 render: (v, c) => (
                   <Typography.Text
@@ -99,7 +100,7 @@ export function CategoriesSettings(): JSX.Element {
                 )
               },
               {
-                title: 'In use',
+                title: t('In use'),
                 dataIndex: 'isActive',
                 width: 100,
                 render: (v, c) => (
@@ -113,25 +114,27 @@ export function CategoriesSettings(): JSX.Element {
             ]}
           />
           <Typography.Paragraph type="secondary" style={{ marginTop: 8 }}>
-            Turning a category off hides it from new expenses; old expenses keep it.
+            {t('Turning a category off hides it from new expenses; old expenses keep it.')}
           </Typography.Paragraph>
         </Card>
       </Col>
       <Col span={10}>
-        <Card title="Expense payment methods">
+        <Card title={t('Expense payment methods')}>
           <Select
             mode="tags"
             style={{ width: '100%', marginBottom: 16 }}
             value={methods}
             onChange={setMethods}
             tokenSeparators={[',']}
-            placeholder="Type a method and press Enter"
+            placeholder={t('Type a method and press Enter')}
           />
           <Button type="primary" onClick={saveMethods} disabled={!methods.length}>
-            Save methods
+            {t('Save methods')}
           </Button>
           <Typography.Paragraph type="secondary" style={{ marginTop: 8 }}>
-            Bill payments always use Cash, Bank transfer or Cheque, because cheques are tracked.
+            {t(
+              'Bill payments always use Cash, Bank transfer or Cheque, because cheques are tracked.'
+            )}
           </Typography.Paragraph>
         </Card>
       </Col>

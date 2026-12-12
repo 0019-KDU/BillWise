@@ -9,6 +9,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useQuery } from '../../hooks/useQuery'
 import { SupplierFormModal } from './SupplierFormModal'
 import type { Supplier, SupplierWithBalance } from '@shared/types'
+import { t } from '../../i18n'
 
 export function SuppliersPage(): JSX.Element {
   const { isOwner } = useAuth()
@@ -25,7 +26,7 @@ export function SuppliersPage(): JSX.Element {
   const toggleActive = async (s: Supplier): Promise<void> => {
     try {
       await api.suppliers.setActive({ id: s.id, isActive: !s.isActive })
-      message.success(s.isActive ? 'Supplier deactivated.' : 'Supplier reactivated.')
+      message.success(s.isActive ? t('Supplier deactivated.') : t('Supplier reactivated.'))
       void reload()
     } catch (err) {
       message.error(errorMessage(err))
@@ -37,16 +38,16 @@ export function SuppliersPage(): JSX.Element {
   return (
     <>
       <PageHeader
-        title="Suppliers"
+        title={t('Suppliers')}
         subtitle={
           <>
-            Total owed to suppliers: <Money value={totalOutstanding} strong />
+            {t('Total owed to suppliers:')} <Money value={totalOutstanding} strong />
           </>
         }
         extra={
           isOwner && (
             <Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing(null)}>
-              Add supplier
+              {t('Add supplier')}
             </Button>
           )
         }
@@ -56,13 +57,13 @@ export function SuppliersPage(): JSX.Element {
           <Input
             allowClear
             prefix={<SearchOutlined />}
-            placeholder="Search by name"
+            placeholder={t('Search by name')}
             style={{ width: 280 }}
             onChange={(e) => setSearch(e.target.value)}
           />
           <Space>
             <Switch checked={includeInactive} onChange={setIncludeInactive} />
-            <Typography.Text>Show deactivated</Typography.Text>
+            <Typography.Text>{t('Show deactivated')}</Typography.Text>
           </Space>
         </Space>
         <Table<SupplierWithBalance>
@@ -73,30 +74,30 @@ export function SuppliersPage(): JSX.Element {
           onRow={(s) => ({ onDoubleClick: () => navigate(`/suppliers/${s.id}`) })}
           columns={[
             {
-              title: 'Name',
+              title: t('Name'),
               dataIndex: 'name',
               render: (v, s) => (
                 <Space>
                   <Typography.Link onClick={() => navigate(`/suppliers/${s.id}`)}>
                     {v}
                   </Typography.Link>
-                  {!s.isActive && <Tag>Inactive</Tag>}
+                  {!s.isActive && <Tag>{t('Inactive')}</Tag>}
                 </Space>
               )
             },
-            { title: 'Contact', dataIndex: 'contactPerson' },
-            { title: 'Phone', dataIndex: 'phone' },
-            { title: 'Credit days', dataIndex: 'creditDays', align: 'right' },
-            { title: 'Open bills', dataIndex: 'openBills', align: 'right' },
+            { title: t('Contact'), dataIndex: 'contactPerson' },
+            { title: t('Phone'), dataIndex: 'phone' },
+            { title: t('Credit days'), dataIndex: 'creditDays', align: 'right' },
+            { title: t('Open bills'), dataIndex: 'openBills', align: 'right' },
             {
-              title: 'Outstanding',
+              title: t('Outstanding'),
               dataIndex: 'outstanding',
               align: 'right',
               sorter: (a, b) => a.outstanding - b.outstanding,
               render: (v) => <Money value={v} strong />
             },
             {
-              title: 'Overdue',
+              title: t('Overdue'),
               dataIndex: 'overdue',
               align: 'right',
               render: (v) => (v > 0 ? <Money value={v} danger /> : '')
@@ -110,18 +111,22 @@ export function SuppliersPage(): JSX.Element {
                     render: (_: unknown, s: SupplierWithBalance) => (
                       <Space>
                         <Button size="small" onClick={() => setEditing(s)}>
-                          Edit
+                          {t('Edit')}
                         </Button>
                         <Popconfirm
                           title={
-                            s.isActive ? 'Deactivate this supplier?' : 'Reactivate this supplier?'
+                            s.isActive
+                              ? t('Deactivate this supplier?')
+                              : t('Reactivate this supplier?')
                           }
                           description={
-                            s.isActive ? 'Their bills and payments stay in history.' : undefined
+                            s.isActive ? t('Their bills and payments stay in history.') : undefined
                           }
                           onConfirm={() => toggleActive(s)}
                         >
-                          <Button size="small">{s.isActive ? 'Deactivate' : 'Reactivate'}</Button>
+                          <Button size="small">
+                            {s.isActive ? t('Deactivate') : t('Reactivate')}
+                          </Button>
                         </Popconfirm>
                       </Space>
                     )

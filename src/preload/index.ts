@@ -1,5 +1,11 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import { IPC_INVOKE, IPC_PRINT_READY, type IpcResult } from '../shared/ipc'
+import {
+  IPC_INVOKE,
+  IPC_LOG,
+  IPC_PRINT_READY,
+  type IpcResult,
+  type RendererErrorReport
+} from '../shared/ipc'
 
 /**
  * The only bridge between the React screens and the main process.
@@ -11,6 +17,9 @@ const bridge = {
     ipcRenderer.invoke(IPC_INVOKE, method, input),
   printReady: (ok = true, message?: string): void => {
     ipcRenderer.send(IPC_PRINT_READY, { ok, message })
+  },
+  reportError: (report: RendererErrorReport): void => {
+    ipcRenderer.send(IPC_LOG, report)
   },
   platform: process.platform
 }

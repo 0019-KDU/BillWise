@@ -12,6 +12,7 @@ import { useQuery } from '../../hooks/useQuery'
 import { SALES_CHANNELS, SALES_CHANNEL_LABELS } from '@shared/constants'
 import { currentMonth, formatDate } from '@shared/dates'
 import type { DailySale } from '@shared/types'
+import { t } from '../../i18n'
 
 export function SalesHistoryPage(): JSX.Element {
   const navigate = useNavigate()
@@ -27,17 +28,20 @@ export function SalesHistoryPage(): JSX.Element {
   return (
     <>
       <PageHeader
-        title="Sales history"
+        title={t('Sales history')}
         subtitle={
           <>
-            {data?.length ?? 0} days entered · total <Money value={sum('total')} strong />
+            {data?.length ?? 0} {t('days entered · total')} <Money value={sum('total')} strong />
           </>
         }
         extra={
           <Space>
             <MonthInput value={month} onChange={setMonth} />
             <Segmented
-              options={['List', 'Calendar']}
+              options={[
+                { value: 'List', label: t('List') },
+                { value: 'Calendar', label: t('Calendar') }
+              ]}
               value={view}
               onChange={(v) => setView(v as 'List' | 'Calendar')}
             />
@@ -54,7 +58,7 @@ export function SalesHistoryPage(): JSX.Element {
             onRow={(s) => ({ onClick: () => open(s.saleDate), style: { cursor: 'pointer' } })}
             columns={[
               {
-                title: 'Date',
+                title: t('Date'),
                 dataIndex: 'saleDate',
                 render: (v, s) => (
                   <Space>
@@ -64,28 +68,28 @@ export function SalesHistoryPage(): JSX.Element {
                 )
               },
               ...SALES_CHANNELS.map((c) => ({
-                title: SALES_CHANNEL_LABELS[c],
+                title: t(SALES_CHANNEL_LABELS[c]),
                 dataIndex: c,
                 align: 'right' as const,
                 render: (v: number) => <Money value={v} noCurrency />
               })),
               {
-                title: 'Total',
+                title: t('Total'),
                 dataIndex: 'total',
                 align: 'right',
                 render: (v) => <Money value={v} strong noCurrency />
               },
               {
-                title: 'Tax',
+                title: t('Tax'),
                 dataIndex: 'taxAmount',
                 align: 'right',
                 render: (v) => <Money value={v} noCurrency />
               },
-              { title: 'Bills', dataIndex: 'billCount', align: 'right' }
+              { title: t('Bills'), dataIndex: 'billCount', align: 'right' }
             ]}
             summary={() => (
               <Table.Summary.Row style={{ fontWeight: 600 }}>
-                <Table.Summary.Cell index={0}>Month total</Table.Summary.Cell>
+                <Table.Summary.Cell index={0}>{t('Month total')}</Table.Summary.Cell>
                 {SALES_CHANNELS.map((c, i) => (
                   <Table.Summary.Cell key={c} index={i + 1} align="right">
                     {money(sum(c), false)}
@@ -118,7 +122,7 @@ export function SalesHistoryPage(): JSX.Element {
                 <Space direction="vertical" size={0}>
                   <Badge
                     status={s.isLocked ? 'default' : 'processing'}
-                    text={s.isLocked ? 'Locked' : 'Open'}
+                    text={s.isLocked ? t('Locked') : t('Open')}
                   />
                   <Typography.Text strong>{money(s.total, false)}</Typography.Text>
                 </Space>

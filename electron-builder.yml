@@ -1,6 +1,6 @@
 appId: com.billwise.desktop
 productName: BillWise
-copyright: Copyright © 2026 BillWise
+copyright: Copyright © 2026 Aetheron Works
 directories:
   buildResources: build
   output: dist
@@ -8,19 +8,56 @@ files:
   - '!**/.vscode/*'
   - '!src/*'
   - '!docs/*'
+  - '!scripts/*'
+  - '!out/scripts/*'
+  - '!build/*'
   - '!electron.vite.config.{js,ts,mjs,cjs}'
   - '!{.eslintignore,.eslintrc.cjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}'
   - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
   - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
+  - '!**/*.{map,md,d.ts}'
+  # better-sqlite3: only the Windows x64 binary is used; its C sources and other platforms' binaries are not.
+  - '!**/node_modules/better-sqlite3/{deps,src}/**'
+  - '!**/node_modules/better-sqlite3/prebuilds/{darwin,linux,linuxmusl}-*.node'
+  - '!**/node_modules/better-sqlite3/prebuilds/win32-arm64.node'
+# better-sqlite3 ships Node-API prebuilt binaries that work with any Electron version,
+# so nothing is compiled; the binary must sit outside the asar archive to load.
 asarUnpack:
   - '**/node_modules/better-sqlite3/**'
-  - '**/node_modules/bindings/**'
-  - '**/node_modules/file-uri-to-path/**'
+npmRebuild: false
+# The app is English only; other Chromium language packs add about 40 MB.
+electronLanguages:
+  - en-US
+
+# Electron security switches, burned into BillWise.exe at build time.
+electronFuses:
+  # BillWise.exe cannot be used as a plain Node.js runtime (ELECTRON_RUN_AS_NODE).
+  runAsNode: false
+  # NODE_OPTIONS and --inspect cannot inject code or a debugger into the installed app.
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  # Only the packaged, integrity-checked app.asar is loaded.
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  enableCookieEncryption: true
+  # Kept on: the screens are loaded from file:// inside app.asar.
+  grantFileProtocolExtraPrivileges: true
+
 win:
   executableName: BillWise
+  icon: build/icon.ico
   target:
     - target: nsis
       arch: [x64]
+  # Code signing: electron-builder signs automatically when a certificate is supplied
+  # through the environment, and skips signing (with a notice) when none is. Set
+  #   CSC_LINK          path or base64 of the .pfx code-signing certificate
+  #   CSC_KEY_PASSWORD  its password
+  # before `npm run dist:win`. See README, "Code signing".
+  signtoolOptions:
+    signingHashAlgorithms: [sha256]
+    rfc3161TimeStampServer: http://timestamp.digicert.com
+
 nsis:
   oneClick: false
   perMachine: false
@@ -28,8 +65,12 @@ nsis:
   artifactName: ${productName}-Setup-${version}.${ext}
   shortcutName: ${productName}
   uninstallDisplayName: ${productName}
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
   createDesktopShortcut: always
   createStartMenuShortcut: true
+  # Uninstalling never deletes the shop's data in %APPDATA%\BillWise or its backups.
+  # Installing a new version over an old one keeps the data and updates the database
+  # on first start (with an automatic safety copy).
   deleteAppDataOnUninstall: false
-npmRebuild: true
 publish: null

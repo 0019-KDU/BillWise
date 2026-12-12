@@ -5,8 +5,8 @@ import { audit } from './audit'
 import { openStoredFile, storePickedFile } from './files'
 import { getSupplier } from './suppliers'
 import type { SessionUser, Bill } from '../../shared/types'
-import type { BillData, BillListData } from '../../shared/schemas'
-import type { BillToPay } from '../../shared/api'
+import type { BillData, BillListData, BillPageData } from '../../shared/schemas'
+import type { BillPage, BillToPay } from '../../shared/api'
 import { monthRange } from '../../shared/dates'
 
 export const BILL_COLUMNS = `
@@ -30,11 +30,14 @@ export function queryBills(where: Where, orderBy = 'due_date ASC, id ASC'): Bill
   ).map(mapBill)
 }
 
-export function listBills(input: BillListData = {}): Bill[] {
+function billFilters(input: BillListData = {}): Where {
   const f = input ?? {}
   const where = new Where()
     .when(f.supplierId, 'supplier_id = @supplierId', { supplierId: f.supplierId })
-    .when(f.status, 'computed_status = @status', { status: f.status })
+    // "Overdue" means any open balance past its due date, including partly paid bills,
+    // the same rule the dashboard uses (v_bills.is_overdue). Other statuses match exactly.
+    .when(f.status === 'overdue', 'is_overdue = 1')
+    .when(f.status && f.status !== 'overdue', 'computed_status = @status', { status: f.status })
     .when(f.dueFrom, 'due_date >= @dueFrom', { dueFrom: f.dueFrom })
     .when(f.dueTo, 'due_date <= @dueTo', { dueTo: f.dueTo })
     .when(f.unpaidOnly, 'is_void = 0 AND balance > 0')
@@ -48,7 +51,29 @@ export function listBills(input: BillListData = {}): Bill[] {
       search: `%${f.search.replace(/[%_\\]/g, (c) => `\\${c}`)}%`
     })
   }
-  return queryBills(where)
+  return where
+}
+
+export function listBills(input: BillListData = {}): Bill[] {
+  return queryBills(billFilters(input))
+}
+
+/** One page of bills with the count and balance of everything that matches. */
+export function pageBills(input: BillPageData): BillPage {
+  const { page, pageSize, ...filters } = input
+  const where = billFilters(filters)
+  const totals = get<{ total: number; totalBalance: number }>(
+    `SELECT COUNT(*) AS total,
+            COALESCE(SUM(CASE WHEN is_void = 0 THEN balance ELSE 0 END), 0) AS totalBalance
+     FROM v_bills ${where}`,
+    where.params
+  ) ?? { total: 0, totalBalance: 0 }
+  const rows = all<Bill>(
+    `SELECT ${BILL_COLUMNS} FROM v_bills ${where} ORDER BY due_date ASC, id ASC
+     LIMIT @limit OFFSET @offset`,
+    { ...where.params, limit: pageSize, offset: (page - 1) * pageSize }
+  ).map(mapBill)
+  return { rows, total: totals.total, totalBalance: totals.totalBalance }
 }
 
 export function getBill(id: number): Bill {

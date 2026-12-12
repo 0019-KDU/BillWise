@@ -6,8 +6,9 @@ import { Money } from '../../components/Money'
 import { PageHeader } from '../../components/PageHeader'
 import { useSettings } from '../../context/SettingsContext'
 import { useQuery } from '../../hooks/useQuery'
-import { currentMonth, formatDate, monthLabel } from '@shared/dates'
+import { currentMonth, formatDate } from '@shared/dates'
 import type { IncomeSummaryRow } from '@shared/types'
+import { monthName, t } from '../../i18n'
 
 function MonthlyTax(): JSX.Element {
   const { money } = useSettings()
@@ -26,25 +27,35 @@ function MonthlyTax(): JSX.Element {
           type="warning"
           showIcon
           style={{ marginBottom: 16 }}
-          message="No tax rate is set. Add your tax rate with its start date in Settings so sales tax can be calculated."
+          message={t(
+            'No tax rate is set. Add your tax rate with its start date in Settings so sales tax can be calculated.'
+          )}
         />
       )}
       <Row gutter={16} style={{ marginBottom: 16 }}>
         <Col span={8}>
           <Card loading={loading}>
-            <Statistic title="Output tax (collected on sales)" value={money(data?.outputTax)} />
+            <Statistic
+              title={t('Output tax (collected on sales)')}
+              value={money(data?.outputTax)}
+            />
           </Card>
         </Col>
         <Col span={8}>
           <Card loading={loading}>
-            <Statistic title="Input tax (paid on supplier bills)" value={money(data?.inputTax)} />
+            <Statistic
+              title={t('Input tax (paid on supplier bills)')}
+              value={money(data?.inputTax)}
+            />
           </Card>
         </Col>
         <Col span={8}>
           <Card loading={loading}>
             <Statistic
               title={
-                (data?.payable ?? 0) >= 0 ? 'Tax payable' : 'Tax credit (input exceeds output)'
+                (data?.payable ?? 0) >= 0
+                  ? t('Tax payable')
+                  : t('Tax credit (input exceeds output)')
               }
               value={money(Math.abs(data?.payable ?? 0))}
               valueStyle={{ color: (data?.payable ?? 0) > 0 ? '#cf1322' : '#389e0d' }}
@@ -57,7 +68,7 @@ function MonthlyTax(): JSX.Element {
           items={[
             {
               key: 'sales',
-              label: `Sales behind output tax (${data?.sales.length ?? 0})`,
+              label: t('Sales behind output tax ({count})', { count: data?.sales.length ?? 0 }),
               children: (
                 <Table
                   rowKey="id"
@@ -66,15 +77,15 @@ function MonthlyTax(): JSX.Element {
                   dataSource={data?.sales}
                   pagination={false}
                   columns={[
-                    { title: 'Date', dataIndex: 'saleDate', render: (v) => formatDate(v) },
+                    { title: t('Date'), dataIndex: 'saleDate', render: (v) => formatDate(v) },
                     {
-                      title: 'Total sales',
+                      title: t('Total sales'),
                       dataIndex: 'total',
                       align: 'right',
                       render: (v) => <Money value={v} />
                     },
                     {
-                      title: 'Tax',
+                      title: t('Tax'),
                       dataIndex: 'taxAmount',
                       align: 'right',
                       render: (v) => <Money value={v} strong />
@@ -85,7 +96,7 @@ function MonthlyTax(): JSX.Element {
             },
             {
               key: 'bills',
-              label: `Bills behind input tax (${data?.bills.length ?? 0})`,
+              label: t('Bills behind input tax ({count})', { count: data?.bills.length ?? 0 }),
               children: (
                 <Table
                   rowKey="id"
@@ -95,26 +106,26 @@ function MonthlyTax(): JSX.Element {
                   pagination={false}
                   columns={[
                     {
-                      title: 'Invoice date',
+                      title: t('Invoice date'),
                       dataIndex: 'invoiceDate',
                       render: (v) => formatDate(v)
                     },
-                    { title: 'Supplier', dataIndex: 'supplierName' },
-                    { title: 'Invoice', dataIndex: 'invoiceNo' },
+                    { title: t('Supplier'), dataIndex: 'supplierName' },
+                    { title: t('Invoice'), dataIndex: 'invoiceNo' },
                     {
-                      title: 'Before tax',
+                      title: t('Before tax'),
                       dataIndex: 'subtotal',
                       align: 'right',
                       render: (v) => <Money value={v} />
                     },
                     {
-                      title: 'Tax',
+                      title: t('Tax'),
                       dataIndex: 'taxAmount',
                       align: 'right',
                       render: (v) => <Money value={v} strong />
                     },
                     {
-                      title: 'Total',
+                      title: t('Total'),
                       dataIndex: 'total',
                       align: 'right',
                       render: (v) => <Money value={v} />
@@ -125,7 +136,7 @@ function MonthlyTax(): JSX.Element {
             },
             {
               key: 'rates',
-              label: 'Tax rates',
+              label: t('Tax rates'),
               children: (
                 <Table
                   rowKey="id"
@@ -133,9 +144,9 @@ function MonthlyTax(): JSX.Element {
                   dataSource={data?.rates}
                   pagination={false}
                   columns={[
-                    { title: 'Name', dataIndex: 'name' },
-                    { title: 'Rate', dataIndex: 'ratePercent', render: (v) => `${v}%` },
-                    { title: 'From', dataIndex: 'effectiveFrom', render: (v) => formatDate(v) }
+                    { title: t('Name'), dataIndex: 'name' },
+                    { title: t('Rate'), dataIndex: 'ratePercent', render: (v) => `${v}%` },
+                    { title: t('From'), dataIndex: 'effectiveFrom', render: (v) => formatDate(v) }
                   ]}
                 />
               )
@@ -163,13 +174,14 @@ function IncomeSummary(): JSX.Element {
             max={2100}
             value={year}
             onChange={(v) => v && setYear(v)}
-            addonBefore="Year"
+            addonBefore={t('Year')}
           />
         </Col>
         <Col flex="auto">
           <Typography.Text type="secondary">
-            BillWise shows the figures; your accountant files the return. Net profit leaves out
-            sales tax collected and tax paid on purchases.
+            {t(
+              'BillWise shows the figures; your accountant files the return. Net profit leaves out sales tax collected and tax paid on purchases.'
+            )}
           </Typography.Text>
         </Col>
       </Row>
@@ -180,33 +192,33 @@ function IncomeSummary(): JSX.Element {
           dataSource={data}
           pagination={false}
           columns={[
-            { title: 'Month', dataIndex: 'month', render: (v) => monthLabel(v) },
+            { title: t('Month'), dataIndex: 'month', render: (v) => monthName(v) },
             {
-              title: 'Gross sales',
+              title: t('Gross sales'),
               dataIndex: 'grossSales',
               align: 'right',
               render: (v) => <Money value={v} noCurrency />
             },
             {
-              title: 'Supplier bills',
+              title: t('Supplier bills'),
               dataIndex: 'billsReceived',
               align: 'right',
               render: (v) => <Money value={v} noCurrency />
             },
             {
-              title: 'Expenses',
+              title: t('Expenses'),
               dataIndex: 'expenses',
               align: 'right',
               render: (v) => <Money value={v} noCurrency />
             },
             {
-              title: 'Total costs',
+              title: t('Total costs'),
               dataIndex: 'totalCosts',
               align: 'right',
               render: (v) => <Money value={v} noCurrency />
             },
             {
-              title: 'Net profit',
+              title: t('Net profit'),
               dataIndex: 'netProfit',
               align: 'right',
               render: (v) => <Money value={v} strong noCurrency />
@@ -214,7 +226,7 @@ function IncomeSummary(): JSX.Element {
           ]}
           summary={() => (
             <Table.Summary.Row style={{ fontWeight: 600 }}>
-              <Table.Summary.Cell index={0}>Year total</Table.Summary.Cell>
+              <Table.Summary.Cell index={0}>{t('Year total')}</Table.Summary.Cell>
               <Table.Summary.Cell index={1} align="right">
                 {money(sum('grossSales'), false)}
               </Table.Summary.Cell>
@@ -242,13 +254,13 @@ export function TaxPage(): JSX.Element {
   return (
     <>
       <PageHeader
-        title="Tax"
-        subtitle="Tax payable = output tax on sales − input tax on supplier bills"
+        title={t('Tax')}
+        subtitle={t('Tax payable = output tax on sales − input tax on supplier bills')}
       />
       <Tabs
         items={[
-          { key: 'month', label: 'Monthly tax summary', children: <MonthlyTax /> },
-          { key: 'income', label: 'Income summary', children: <IncomeSummary /> }
+          { key: 'month', label: t('Monthly tax summary'), children: <MonthlyTax /> },
+          { key: 'income', label: t('Income summary'), children: <IncomeSummary /> }
         ]}
       />
     </>

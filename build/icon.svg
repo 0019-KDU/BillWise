@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f80ff"/>
+      <stop offset="1" stop-color="#1557c9"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded tile in the app's primary blue -->
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#bg)"/>
+  <!-- A bill: white sheet with a torn (zig-zag) bottom edge -->
+  <path d="M70 46 h116 a10 10 0 0 1 10 10 v150 l-14.5 -11 l-14.5 11 l-14.5 -11 l-14.5 11 l-14.5 -11 l-14.5 11 l-14.5 -11 l-14.5 11 v-150 a10 10 0 0 1 10 -10 z"
+        fill="#ffffff"/>
+  <!-- Lines of the bill -->
+  <rect x="88" y="74" width="80" height="12" rx="6" fill="#c9dafc"/>
+  <rect x="88" y="100" width="56" height="12" rx="6" fill="#c9dafc"/>
+  <!-- Paid tick in green -->
+  <circle cx="128" cy="152" r="30" fill="#22a35a"/>
+  <path d="M113 152 l10 10 l20 -21" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

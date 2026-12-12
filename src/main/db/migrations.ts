@@ -1,4 +1,6 @@
-import type Database from 'better-sqlite3'
+import Database from 'better-sqlite3'
+import { existsSync, mkdirSync, readdirSync, unlinkSync } from 'fs'
+import { join } from 'path'
 import { DEFAULT_EXPENSE_CATEGORIES } from '../../shared/constants'
 
 /**
@@ -209,22 +211,107 @@ ${updatedAtTriggers}
 INSERT INTO expense_categories (name) VALUES ${DEFAULT_EXPENSE_CATEGORIES.map((c) => `(${quote(c)})`).join(', ')};
 `
 
-export const MIGRATIONS: string[] = [v1]
+/** v2: failed sign-in attempts, kept in the database so restarting the app does not reset a lockout. */
+const v2 = `
+CREATE TABLE login_attempts (
+  username TEXT PRIMARY KEY COLLATE NOCASE,
+  failures INTEGER NOT NULL DEFAULT 0,
+  locked_until TEXT,
+  last_failed_at TEXT NOT NULL
+);
+`
 
-export function runMigrations(sqlite: Database.Database): void {
+export const MIGRATIONS: string[] = [v1, v2]
+
+export const SCHEMA_VERSION = MIGRATIONS.length
+
+const PRE_UPDATE_KEEP = 5
+
+export interface MigrationResult {
+  from: number
+  to: number
+  /** Copy of the database made before the update, when there was one to make. */
+  backupPath: string | null
+}
+
+/**
+ * Copy the database before changing its structure, then check the copy. Throws, and so
+ * stops the update, if the copy cannot be made or is not sound.
+ */
+export function backupBeforeMigration(
+  sqlite: Database.Database,
+  folder: string,
+  fromVersion: number
+): string {
+  const stamp = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19)
+  const base = join(folder, `billwise-schema${fromVersion}-before-update-${stamp}`)
+  let target = `${base}.db`
+  for (let n = 2; existsSync(target); n++) target = `${base}-${n}.db`
+  try {
+    mkdirSync(folder, { recursive: true })
+    // VACUUM INTO writes a complete, consistent copy in one step, even in WAL mode.
+    sqlite.prepare('VACUUM INTO ?').run(target)
+    const copy = new Database(target, { readonly: true, fileMustExist: true })
+    try {
+      if (copy.pragma('integrity_check', { simple: true }) !== 'ok')
+        throw new Error('the copy is damaged')
+      if (copy.pragma('user_version', { simple: true }) !== fromVersion)
+        throw new Error('the copy has the wrong version')
+    } finally {
+      copy.close()
+    }
+  } catch (err) {
+    if (existsSync(target)) unlinkSync(target)
+    throw new Error(
+      `BillWise could not make a safety copy before updating the database (${(err as Error).message}). Nothing was changed.`
+    )
+  }
+  const old = readdirSync(folder)
+    .filter((f) => f.startsWith('billwise-schema') && f.endsWith('.db'))
+    .sort()
+    .reverse()
+  for (const f of old.slice(PRE_UPDATE_KEEP)) {
+    try {
+      unlinkSync(join(folder, f))
+    } catch {
+      // keep it; tried again next update
+    }
+  }
+  return target
+}
+
+/**
+ * Bring the database up to date. A database that already holds data is copied to
+ * `backupFolder` first. All pending migrations run in one transaction: if any fails,
+ * the database is left exactly as it was and the error says where the copy is.
+ */
+export function runMigrations(
+  sqlite: Database.Database,
+  options: { migrations?: string[]; backupFolder?: string } = {}
+): MigrationResult {
+  const migrations = options.migrations ?? MIGRATIONS
   const current = sqlite.pragma('user_version', { simple: true }) as number
-  if (current > MIGRATIONS.length) {
+  if (current > migrations.length) {
     throw new Error(
       `This database was created by a newer version of BillWise (schema ${current}). Please update the app.`
     )
   }
-  for (let i = current; i < MIGRATIONS.length; i++) {
-    const apply = sqlite.transaction(() => {
-      sqlite.exec(MIGRATIONS[i])
-      sqlite.pragma(`user_version = ${i + 1}`)
-    })
-    apply()
-  }
-}
+  if (current === migrations.length) return { from: current, to: current, backupPath: null }
 
-export const SCHEMA_VERSION = MIGRATIONS.length
+  const backupPath =
+    current > 0 && options.backupFolder
+      ? backupBeforeMigration(sqlite, options.backupFolder, current)
+      : null
+  try {
+    sqlite.transaction(() => {
+      for (let i = current; i < migrations.length; i++) sqlite.exec(migrations[i])
+      sqlite.pragma(`user_version = ${migrations.length}`)
+    })()
+  } catch (err) {
+    const where = backupPath ? ` A copy made before the update is at ${backupPath}.` : ''
+    throw new Error(
+      `Updating the database from version ${current} to ${migrations.length} failed: ${(err as Error).message}. Nothing was changed.${where}`
+    )
+  }
+  return { from: current, to: migrations.length, backupPath }
+}

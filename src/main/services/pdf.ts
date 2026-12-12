@@ -10,11 +10,12 @@ import {
 import { writeFileSync } from 'fs'
 import { join } from 'path'
 import { AppError } from '../errors'
-import { hardenWindow, loadRenderer, PRELOAD_PATH } from '../window'
+import { DEV_TOOLS, hardenWindow, loadRenderer, PRELOAD_PATH } from '../window'
 import { getSupplier } from './suppliers'
 import { IPC_PRINT_READY } from '../../shared/ipc'
 import type { ReportKind } from '../../shared/api'
 import { todayIso } from '../../shared/dates'
+import { tr } from '../language'
 
 /**
  * PDF export: open a hidden window on the print-styled React report page, wait
@@ -86,7 +87,7 @@ export async function exportReportPdf(
 ): Promise<{ saved: boolean; path?: string }> {
   const parent = BrowserWindow.fromWebContents(sender) ?? undefined
   const options: Electron.SaveDialogOptions = {
-    title: 'Save PDF report',
+    title: tr('Save PDF report'),
     defaultPath: join(app.getPath('documents'), defaultFileName(report, params)),
     filters: [{ name: 'PDF', extensions: ['pdf'] }]
   }
@@ -103,7 +104,8 @@ export async function exportReportPdf(
       preload: PRELOAD_PATH,
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: true
+      sandbox: true,
+      devTools: DEV_TOOLS
     }
   })
   hardenWindow(win)

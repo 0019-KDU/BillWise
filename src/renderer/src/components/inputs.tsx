@@ -24,15 +24,19 @@ export function MoneyInput({
   placeholder,
   autoFocus
 }: MoneyInputProps): JSX.Element {
-  const { currency } = useSettings()
+  const { currency, settings } = useSettings()
+  // Follow the "Decimals shown" setting, but never hide cents an amount already has:
+  // rounding it on screen would change the saved value on the next save.
+  const decimals = settings?.decimals ?? 2
+  const precision = value !== null && value !== undefined && value % 100 !== 0 ? 2 : decimals
   return (
     <InputNumber<number>
       style={{ width: '100%' }}
       min={0}
-      precision={2}
+      precision={precision}
       step={100}
       prefix={currency}
-      placeholder={placeholder ?? '0.00'}
+      placeholder={placeholder ?? (decimals ? '0.00' : '0')}
       disabled={disabled}
       autoFocus={autoFocus}
       value={value === null || value === undefined ? null : fromCents(value)}

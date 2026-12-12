@@ -6,10 +6,11 @@ import {
   SALES_CHANNELS,
   SALES_CHANNEL_LABELS
 } from '@shared/constants'
-import { formatDate, monthLabel } from '@shared/dates'
+import { formatDate } from '@shared/dates'
 import { sumCents } from '@shared/money'
 import type { Cheque, MonthlyReport } from '@shared/types'
 import { useSettings } from '../context/SettingsContext'
+import { monthName, t } from '../i18n'
 
 function ChequeTable({
   cheques,
@@ -18,17 +19,17 @@ function ChequeTable({
   cheques: Cheque[]
   partyLabel: string
 }): JSX.Element {
-  if (!cheques.length) return <Empty text="None this month." />
+  if (!cheques.length) return <Empty text={t('None this month.')} />
   return (
     <table>
       <thead>
         <tr>
-          <th>Cheque no.</th>
+          <th>{t('Cheque no.')}</th>
           <th>{partyLabel}</th>
-          <th>Bank</th>
-          <th>Cheque date</th>
-          <th>Status</th>
-          <th className="num">Amount</th>
+          <th>{t('Bank')}</th>
+          <th>{t('Cheque date')}</th>
+          <th>{t('Status')}</th>
+          <th className="num">{t('Amount')}</th>
         </tr>
       </thead>
       <tbody>
@@ -39,7 +40,7 @@ function ChequeTable({
             <td>{[c.bank, c.branch].filter(Boolean).join(', ')}</td>
             <td>{formatDate(c.chequeDate)}</td>
             <td>
-              {CHEQUE_STATUS_LABELS[c.status]}
+              {t(CHEQUE_STATUS_LABELS[c.status])}
               {c.bounceReason ? ` (${c.bounceReason})` : ''}
             </td>
             <Num value={c.amount} />
@@ -48,7 +49,7 @@ function ChequeTable({
       </tbody>
       <tfoot>
         <tr>
-          <td colSpan={5}>Total</td>
+          <td colSpan={5}>{t('Total')}</td>
           <Num value={sumCents(cheques.map((c) => c.amount))} />
         </tr>
       </tfoot>
@@ -67,40 +68,40 @@ export function MonthlyReportView({ data }: { data: MonthlyReport }): JSX.Elemen
     <div className="report">
       <ReportHeader
         shop={data.shop}
-        title="Monthly report"
-        period={monthLabel(data.month)}
+        title={t('Monthly report')}
+        period={monthName(data.month)}
         generatedAt={data.generatedAt}
       />
       <div className="muted" style={{ marginBottom: 6 }}>
-        All amounts in {currency}.
+        {t('All amounts in')} {currency}.
       </div>
 
-      <Section title="1. Summary">
+      <Section title={t('1. Summary')}>
         <SummaryGrid
           items={[
-            { label: 'Total sales', value: s.totalSales },
-            { label: 'Total expenses', value: s.totalExpenses },
-            { label: 'Bills received', value: s.billsReceived },
-            { label: 'Bills paid', value: s.billsPaid },
-            { label: 'Tax payable', value: s.taxPayable },
-            { label: 'Net profit (excluding tax)', value: s.netProfit }
+            { label: t('Total sales'), value: s.totalSales },
+            { label: t('Total expenses'), value: s.totalExpenses },
+            { label: t('Bills received'), value: s.billsReceived },
+            { label: t('Bills paid'), value: s.billsPaid },
+            { label: t('Tax payable'), value: s.taxPayable },
+            { label: t('Net profit (excluding tax)'), value: s.netProfit }
           ]}
         />
       </Section>
 
-      <Section title="2. Daily sales">
+      <Section title={t('2. Daily sales')}>
         {data.dailySales.length ? (
           <table>
             <thead>
               <tr>
-                <th>Date</th>
+                <th>{t('Date')}</th>
                 {SALES_CHANNELS.map((c) => (
                   <th key={c} className="num">
-                    {SALES_CHANNEL_LABELS[c]}
+                    {t(SALES_CHANNEL_LABELS[c])}
                   </th>
                 ))}
-                <th className="num">Total</th>
-                <th className="num">Tax</th>
+                <th className="num">{t('Total')}</th>
+                <th className="num">{t('Tax')}</th>
               </tr>
             </thead>
             <tbody>
@@ -117,7 +118,7 @@ export function MonthlyReportView({ data }: { data: MonthlyReport }): JSX.Elemen
             </tbody>
             <tfoot>
               <tr>
-                <td>Total</td>
+                <td>{t('Total')}</td>
                 {SALES_CHANNELS.map((c) => (
                   <Num key={c} value={sumCents(data.dailySales.map((d) => d[c]))} />
                 ))}
@@ -127,21 +128,21 @@ export function MonthlyReportView({ data }: { data: MonthlyReport }): JSX.Elemen
             </tfoot>
           </table>
         ) : (
-          <Empty text="No sales entered this month." />
+          <Empty text={t('No sales entered this month.')} />
         )}
       </Section>
 
-      <Section title="3. Expenses">
+      <Section title={t('3. Expenses')}>
         {data.expenses.length ? (
           <>
             <table>
               <thead>
                 <tr>
-                  <th>Date</th>
-                  <th>Category</th>
-                  <th>Description</th>
-                  <th>Paid by</th>
-                  <th className="num">Amount</th>
+                  <th>{t('Date')}</th>
+                  <th>{t('Category')}</th>
+                  <th>{t('Description')}</th>
+                  <th>{t('Paid by')}</th>
+                  <th className="num">{t('Amount')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -157,7 +158,7 @@ export function MonthlyReportView({ data }: { data: MonthlyReport }): JSX.Elemen
               </tbody>
               <tfoot>
                 <tr>
-                  <td colSpan={4}>Total</td>
+                  <td colSpan={4}>{t('Total')}</td>
                   <Num value={expenseTotal} />
                 </tr>
               </tfoot>
@@ -165,8 +166,8 @@ export function MonthlyReportView({ data }: { data: MonthlyReport }): JSX.Elemen
             <table style={{ width: '50%', marginTop: 6 }}>
               <thead>
                 <tr>
-                  <th>Category</th>
-                  <th className="num">Total</th>
+                  <th>{t('Category')}</th>
+                  <th className="num">{t('Total')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -180,21 +181,21 @@ export function MonthlyReportView({ data }: { data: MonthlyReport }): JSX.Elemen
             </table>
           </>
         ) : (
-          <Empty text="No expenses this month." />
+          <Empty text={t('No expenses this month.')} />
         )}
       </Section>
 
-      <Section title="4. Bills received">
+      <Section title={t('4. Bills received')}>
         {data.billsReceived.length ? (
           <table>
             <thead>
               <tr>
-                <th>Invoice no.</th>
-                <th>Supplier</th>
-                <th>Invoice date</th>
-                <th>Due date</th>
-                <th>Status</th>
-                <th className="num">Amount</th>
+                <th>{t('Invoice no.')}</th>
+                <th>{t('Supplier')}</th>
+                <th>{t('Invoice date')}</th>
+                <th>{t('Due date')}</th>
+                <th>{t('Status')}</th>
+                <th className="num">{t('Amount')}</th>
               </tr>
             </thead>
             <tbody>
@@ -204,34 +205,34 @@ export function MonthlyReportView({ data }: { data: MonthlyReport }): JSX.Elemen
                   <td>{b.supplierName}</td>
                   <td>{formatDate(b.invoiceDate)}</td>
                   <td>{formatDate(b.dueDate)}</td>
-                  <td>{BILL_STATUS_LABELS[b.status]}</td>
+                  <td>{t(BILL_STATUS_LABELS[b.status])}</td>
                   <Num value={b.total} />
                 </tr>
               ))}
             </tbody>
             <tfoot>
               <tr>
-                <td colSpan={5}>Total</td>
+                <td colSpan={5}>{t('Total')}</td>
                 <Num value={sumCents(data.billsReceived.map((b) => b.total))} />
               </tr>
             </tfoot>
           </table>
         ) : (
-          <Empty text="No bills received this month." />
+          <Empty text={t('No bills received this month.')} />
         )}
       </Section>
 
-      <Section title="5. Payments made">
+      <Section title={t('5. Payments made')}>
         {data.payments.length ? (
           <table>
             <thead>
               <tr>
-                <th>Date</th>
-                <th>Supplier</th>
-                <th>Invoice no.</th>
-                <th>Method</th>
-                <th>Cheque no.</th>
-                <th className="num">Amount</th>
+                <th>{t('Date')}</th>
+                <th>{t('Supplier')}</th>
+                <th>{t('Invoice no.')}</th>
+                <th>{t('Method')}</th>
+                <th>{t('Cheque no.')}</th>
+                <th className="num">{t('Amount')}</th>
               </tr>
             </thead>
             <tbody>
@@ -240,7 +241,7 @@ export function MonthlyReportView({ data }: { data: MonthlyReport }): JSX.Elemen
                   <td>{formatDate(p.paymentDate)}</td>
                   <td>{p.supplierName}</td>
                   <td>{p.invoiceNo}</td>
-                  <td>{PAYMENT_METHOD_LABELS[p.method]}</td>
+                  <td>{t(PAYMENT_METHOD_LABELS[p.method])}</td>
                   <td>{p.chequeNo}</td>
                   <Num value={p.amount} />
                 </tr>
@@ -248,34 +249,34 @@ export function MonthlyReportView({ data }: { data: MonthlyReport }): JSX.Elemen
             </tbody>
             <tfoot>
               <tr>
-                <td colSpan={5}>Total</td>
+                <td colSpan={5}>{t('Total')}</td>
                 <Num value={sumCents(data.payments.map((p) => p.amount))} />
               </tr>
             </tfoot>
           </table>
         ) : (
-          <Empty text="No payments made this month." />
+          <Empty text={t('No payments made this month.')} />
         )}
       </Section>
 
-      <Section title="6. Cheques">
-        <h3 style={{ fontSize: 11, margin: '6px 0 3px' }}>Received</h3>
-        <ChequeTable cheques={data.chequesReceived} partyLabel="Customer" />
-        <h3 style={{ fontSize: 11, margin: '8px 0 3px' }}>Issued</h3>
-        <ChequeTable cheques={data.chequesIssued} partyLabel="Payee" />
+      <Section title={t('6. Cheques')}>
+        <h3 style={{ fontSize: 11, margin: '6px 0 3px' }}>{t('Received')}</h3>
+        <ChequeTable cheques={data.chequesReceived} partyLabel={t('Customer')} />
+        <h3 style={{ fontSize: 11, margin: '8px 0 3px' }}>{t('Issued')}</h3>
+        <ChequeTable cheques={data.chequesIssued} partyLabel={t('Payee')} />
       </Section>
 
-      <Section title={`7. Unpaid bills at month end (${formatDate(data.to)})`}>
+      <Section title={t('7. Unpaid bills at month end ({date})', { date: formatDate(data.to) })}>
         {data.unpaidAtMonthEnd.length ? (
           <table>
             <thead>
               <tr>
-                <th>Due date</th>
-                <th>Supplier</th>
-                <th>Invoice no.</th>
-                <th>Invoice date</th>
-                <th className="num">Total</th>
-                <th className="num">Unpaid</th>
+                <th>{t('Due date')}</th>
+                <th>{t('Supplier')}</th>
+                <th>{t('Invoice no.')}</th>
+                <th>{t('Invoice date')}</th>
+                <th className="num">{t('Total')}</th>
+                <th className="num">{t('Unpaid')}</th>
               </tr>
             </thead>
             <tbody>
@@ -292,31 +293,31 @@ export function MonthlyReportView({ data }: { data: MonthlyReport }): JSX.Elemen
             </tbody>
             <tfoot>
               <tr>
-                <td colSpan={5}>Total unpaid</td>
+                <td colSpan={5}>{t('Total unpaid')}</td>
                 <Num value={sumCents(data.unpaidAtMonthEnd.map((b) => b.balanceAtMonthEnd))} />
               </tr>
             </tfoot>
           </table>
         ) : (
-          <Empty text="Every bill was paid at month end." />
+          <Empty text={t('Every bill was paid at month end.')} />
         )}
       </Section>
 
-      <Section title="8. Tax summary">
+      <Section title={t('8. Tax summary')}>
         <table style={{ width: '50%' }}>
           <tbody>
             <tr>
-              <td>Output tax (on sales)</td>
+              <td>{t('Output tax (on sales)')}</td>
               <td className="num">{m(data.tax.outputTax)}</td>
             </tr>
             <tr>
-              <td>Input tax (on supplier bills)</td>
+              <td>{t('Input tax (on supplier bills)')}</td>
               <td className="num">{m(data.tax.inputTax)}</td>
             </tr>
           </tbody>
           <tfoot>
             <tr>
-              <td>{data.tax.payable >= 0 ? 'Tax payable' : 'Tax credit'}</td>
+              <td>{data.tax.payable >= 0 ? t('Tax payable') : t('Tax credit')}</td>
               <td className="num">{m(Math.abs(data.tax.payable))}</td>
             </tr>
           </tfoot>

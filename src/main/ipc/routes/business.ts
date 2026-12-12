@@ -36,6 +36,7 @@ export const suppliersRoutes: RouteMap<SuppliersApi> = {
 
 export const billsRoutes: RouteMap<BillsApi> = {
   list: route('user', S.billListInput, (input) => bills.listBills(input)),
+  page: route('user', S.billPageInput, (input) => bills.pageBills(input)),
   get: route('user', S.idInput, (input) => bills.getBill(input.id)),
   save: route('user', S.billInput, (input, ctx) => bills.saveBill(input, ctx.user)),
   void: route('owner', S.billVoidInput, (input, ctx) =>
