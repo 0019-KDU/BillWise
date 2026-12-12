@@ -41,7 +41,9 @@ export function MoneyInput({
           ? ''
           : `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
       }
-      parser={(v) => Number((v ?? '').replace(/,/g, '')) as number}
+      // Return the cleaned text, not Number(...): Number('') is 0, which would put a "0" back
+      // into a field the user just cleared, so typing "100" would become "1000".
+      parser={(v) => (v ?? '').replace(/,/g, '') as unknown as number}
       onChange={(v) => onChange?.(v === null || v === undefined ? null : toCents(v))}
     />
   )
@@ -85,6 +87,7 @@ export function MonthInput({ value, onChange }: MonthInputProps): JSX.Element {
     <DatePicker
       picker="month"
       format="MMMM YYYY"
+      style={{ width: 170 }}
       allowClear={false}
       value={value ? dayjs(`${value}-01`) : null}
       onChange={(d) => d && onChange?.(d.format('YYYY-MM'))}
