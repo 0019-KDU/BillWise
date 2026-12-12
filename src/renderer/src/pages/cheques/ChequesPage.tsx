@@ -32,6 +32,7 @@ import {
 } from '@shared/constants'
 import { formatDate, todayIso } from '@shared/dates'
 import type { Cheque } from '@shared/types'
+import { t } from '../../i18n'
 
 const ACTION_LABEL: Record<ChequeStatus, string> = {
   pending: 'Pending',
@@ -65,32 +66,32 @@ export function ChequesPage(): JSX.Element {
   return (
     <>
       <PageHeader
-        title="Cheques"
+        title={t('Cheques')}
         extra={
           isOwner && (
             <Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing(null)}>
-              Add cheque
+              {t('Add cheque')}
             </Button>
           )
         }
       />
       <Space size={48} style={{ marginBottom: 16 }}>
-        <Statistic title="Received, not yet cleared" value={money(totals.data?.received)} />
-        <Statistic title="Issued, not yet cleared" value={money(totals.data?.issued)} />
+        <Statistic title={t('Received, not yet cleared')} value={money(totals.data?.received)} />
+        <Statistic title={t('Issued, not yet cleared')} value={money(totals.data?.issued)} />
       </Space>
       <Card>
         <Tabs
           activeKey={direction}
           onChange={(k) => setDirection(k as ChequeDirection)}
           items={[
-            { key: 'received', label: 'Received' },
-            { key: 'issued', label: 'Issued' }
+            { key: 'received', label: t('Received') },
+            { key: 'issued', label: t('Issued') }
           ]}
         />
         <Space wrap style={{ marginBottom: 16 }}>
           <Select
             allowClear
-            placeholder="Any status"
+            placeholder={t('Any status')}
             style={{ width: 160 }}
             value={status}
             onChange={setStatus}
@@ -98,11 +99,11 @@ export function ChequesPage(): JSX.Element {
               (s) => direction === 'received' || s !== 'deposited'
             ).map((s) => ({
               value: s,
-              label: CHEQUE_STATUS_LABELS[s]
+              label: t(CHEQUE_STATUS_LABELS[s])
             }))}
           />
           <DatePicker.RangePicker
-            placeholder={['Cheque date from', 'to']}
+            placeholder={[t('Cheque date from'), t('to')]}
             format="DD/MM/YYYY"
             value={range ? [dayjs(range.from), dayjs(range.to)] : null}
             onChange={(r) =>
@@ -120,15 +121,18 @@ export function ChequesPage(): JSX.Element {
           dataSource={list.data}
           pagination={{ pageSize: 25, hideOnSinglePage: true }}
           columns={[
-            { title: 'Cheque no.', dataIndex: 'chequeNo' },
-            { title: direction === 'received' ? 'Customer' : 'Payee', dataIndex: 'partyName' },
+            { title: t('Cheque no.'), dataIndex: 'chequeNo' },
             {
-              title: 'Bank',
+              title: direction === 'received' ? t('Customer') : t('Payee'),
+              dataIndex: 'partyName'
+            },
+            {
+              title: t('Bank'),
               key: 'bank',
               render: (_, c) => [c.bank, c.branch].filter(Boolean).join(', ')
             },
             {
-              title: 'Cheque date',
+              title: t('Cheque date'),
               dataIndex: 'chequeDate',
               render: (v: string, c) => (
                 <span>
@@ -136,7 +140,7 @@ export function ChequesPage(): JSX.Element {
                   {c.status === 'pending' && v > today && (
                     <Typography.Text type="secondary" style={{ fontSize: 12 }}>
                       {' '}
-                      post-dated
+                      {t('post-dated')}
                     </Typography.Text>
                   )}
                 </span>
@@ -145,7 +149,7 @@ export function ChequesPage(): JSX.Element {
             ...(direction === 'issued'
               ? [
                   {
-                    title: 'For invoice',
+                    title: t('For invoice'),
                     dataIndex: 'invoiceNo',
                     render: (v: string | null, c: Cheque) =>
                       v ? (
@@ -157,19 +161,19 @@ export function ChequesPage(): JSX.Element {
                 ]
               : [
                   {
-                    title: 'Received',
+                    title: t('Received'),
                     dataIndex: 'receivedDate',
                     render: (v: string | null) => formatDate(v)
                   }
                 ]),
             {
-              title: 'Amount',
+              title: t('Amount'),
               dataIndex: 'amount',
               align: 'right',
               render: (v) => <Money value={v} strong />
             },
             {
-              title: 'Status',
+              title: t('Status'),
               dataIndex: 'status',
               render: (s: ChequeStatus, c) =>
                 s === 'bounced' ? (
@@ -199,12 +203,12 @@ export function ChequesPage(): JSX.Element {
                             }
                             onClick={() => setChanging({ cheque: c, status: next })}
                           >
-                            {ACTION_LABEL[next]}
+                            {t(ACTION_LABEL[next])}
                           </Button>
                         ))}
                         {c.status === 'pending' && (
                           <Button size="small" type="link" onClick={() => setEditing(c)}>
-                            Edit
+                            {t('Edit')}
                           </Button>
                         )}
                       </Space>

@@ -35,6 +35,7 @@ import { SALES_CHANNELS, SALES_CHANNEL_LABELS } from '@shared/constants'
 import { formatDate, todayIso } from '@shared/dates'
 import { taxFromAmount } from '@shared/money'
 import { dailySaleInput } from '@shared/schemas'
+import { t } from '../../i18n'
 
 interface Values {
   cash: number | null
@@ -83,7 +84,7 @@ export function EndOfDayPage(): JSX.Element {
 
   const calcTax = (): void => {
     if (rate === null) {
-      message.warning('No tax rate is set for this date. Add one in Settings.')
+      message.warning(t('No tax rate is set for this date. Add one in Settings.'))
       return
     }
     form.setFieldValue('taxAmount', taxFromAmount(total, rate, settings?.salesTaxInclusive ?? true))
@@ -107,7 +108,7 @@ export function EndOfDayPage(): JSX.Element {
     setBusy(true)
     try {
       await api.sales.save(payload)
-      message.success(lock ? 'Day saved and locked.' : 'Day saved.')
+      message.success(lock ? t('Day saved and locked.') : t('Day saved.'))
       void day.reload()
     } catch (err) {
       showFormError(form, err, message)
@@ -120,7 +121,7 @@ export function EndOfDayPage(): JSX.Element {
     try {
       if (locked) await api.sales.unlock({ date })
       else await api.sales.lock({ date })
-      message.success(locked ? 'Day unlocked.' : 'Day locked.')
+      message.success(locked ? t('Day unlocked.') : t('Day locked.'))
       void day.reload()
     } catch (err) {
       message.error(errorMessage(err))
@@ -130,11 +131,11 @@ export function EndOfDayPage(): JSX.Element {
   return (
     <>
       <PageHeader
-        title="End of day"
+        title={t('End of day')}
         subtitle={
           sale
-            ? 'This day already has an entry: you are editing it.'
-            : 'Enter today’s totals at closing time.'
+            ? t('This day already has an entry: you are editing it.')
+            : t('Enter today’s totals at closing time.')
         }
         extra={
           <DatePicker
@@ -154,8 +155,8 @@ export function EndOfDayPage(): JSX.Element {
           style={{ marginBottom: 16 }}
           message={
             isOwner
-              ? 'This day is locked. Staff cannot change it. You can still edit or unlock it.'
-              : 'This day is locked. Ask the owner to unlock it.'
+              ? t('This day is locked. Staff cannot change it. You can still edit or unlock it.')
+              : t('This day is locked. Ask the owner to unlock it.')
           }
         />
       )}
@@ -164,8 +165,8 @@ export function EndOfDayPage(): JSX.Element {
           <Card
             title={
               <Space>
-                Sales for {formatDate(date)}
-                {locked && <Tag icon={<LockOutlined />}>Locked</Tag>}
+                {t('Sales for')} {formatDate(date)}
+                {locked && <Tag icon={<LockOutlined />}>{t('Locked')}</Tag>}
               </Space>
             }
             loading={day.loading}
@@ -178,57 +179,66 @@ export function EndOfDayPage(): JSX.Element {
               disabled={readOnly}
             >
               {SALES_CHANNELS.map((c) => (
-                <Form.Item key={c} name={c} label={`${SALES_CHANNEL_LABELS[c]} sales`}>
+                <Form.Item
+                  key={c}
+                  name={c}
+                  label={t('{channel} sales', { channel: t(SALES_CHANNEL_LABELS[c]) })}
+                >
                   <MoneyInput />
                 </Form.Item>
               ))}
-              <Form.Item label="Total sales">
+              <Form.Item label={t('Total sales')}>
                 <Typography.Title level={4} style={{ margin: 0 }}>
                   <Money value={total} />
                 </Typography.Title>
               </Form.Item>
               <Form.Item
-                label="Sales tax"
+                label={t('Sales tax')}
                 extra={
                   rate === null
-                    ? 'No tax rate set for this date. Leave blank for zero.'
-                    : `Rate ${rate}% (${settings?.salesTaxInclusive ? 'included in prices' : 'added on top'}). Leave blank to calculate on save.`
+                    ? t('No tax rate set for this date. Leave blank for zero.')
+                    : t(
+                        settings?.salesTaxInclusive
+                          ? 'Rate {rate}% (included in prices). Leave blank to calculate on save.'
+                          : 'Rate {rate}% (added on top). Leave blank to calculate on save.',
+                        { rate }
+                      )
                 }
               >
                 <Space.Compact style={{ width: '100%' }}>
                   <Form.Item name="taxAmount" noStyle>
-                    <MoneyInput placeholder="Calculated" />
+                    <MoneyInput placeholder={t('Calculated')} />
                   </Form.Item>
-                  <Button onClick={calcTax}>Calculate</Button>
+                  <Button onClick={calcTax}>{t('Calculate')}</Button>
                 </Space.Compact>
               </Form.Item>
-              <Form.Item name="billCount" label="Bills issued">
-                <InputNumber min={0} style={{ width: 160 }} placeholder="Optional" />
+              <Form.Item name="billCount" label={t('Bills issued')}>
+                <InputNumber min={0} style={{ width: 160 }} placeholder={t('Optional')} />
               </Form.Item>
-              <Form.Item name="notes" label="Notes">
+              <Form.Item name="notes" label={t('Notes')}>
                 <Input.TextArea rows={2} />
               </Form.Item>
             </Form>
             <Flex justify="flex-end" gap={8}>
               {sale && (locked ? isOwner : true) && (
                 <Popconfirm
-                  title={locked ? 'Unlock this day?' : 'Lock this day?'}
+                  title={locked ? t('Unlock this day?') : t('Lock this day?')}
                   description={
                     locked
-                      ? 'Staff will be able to change it again.'
-                      : 'Staff will not be able to change it.'
+                      ? t('Staff will be able to change it again.')
+                      : t('Staff will not be able to change it.')
                   }
                   onConfirm={toggleLock}
                 >
                   <Button icon={locked ? <UnlockOutlined /> : <LockOutlined />}>
-                    {locked ? 'Unlock day' : 'Lock day'}
+                    {locked ? t('Unlock day') : t('Lock day')}
                   </Button>
                 </Popconfirm>
               )}
               {!readOnly && (
                 <>
                   <Button loading={busy} onClick={() => save(false)}>
-                    Save
+                    {t('Save')}
                   </Button>
                   {!locked && (
                     <Button
@@ -237,7 +247,7 @@ export function EndOfDayPage(): JSX.Element {
                       icon={<LockOutlined />}
                       onClick={() => save(true)}
                     >
-                      Save and lock
+                      {t('Save and lock')}
                     </Button>
                   )}
                 </>
@@ -247,12 +257,12 @@ export function EndOfDayPage(): JSX.Element {
         </Col>
         <Col span={10}>
           <Card
-            title="Expenses on this day"
+            title={t('Expenses on this day')}
             loading={day.loading}
             extra={
               !readOnly && (
                 <Button size="small" icon={<PlusOutlined />} onClick={() => setAddingExpense(true)}>
-                  Add expense
+                  {t('Add expense')}
                 </Button>
               )
             }
@@ -262,12 +272,12 @@ export function EndOfDayPage(): JSX.Element {
               size="small"
               pagination={false}
               dataSource={day.data?.expenses}
-              locale={{ emptyText: 'No expenses on this day' }}
+              locale={{ emptyText: t('No expenses on this day') }}
               columns={[
-                { title: 'Category', dataIndex: 'categoryName' },
-                { title: 'Description', dataIndex: 'description', ellipsis: true },
+                { title: t('Category'), dataIndex: 'categoryName' },
+                { title: t('Description'), dataIndex: 'description', ellipsis: true },
                 {
-                  title: 'Amount',
+                  title: t('Amount'),
                   dataIndex: 'amount',
                   align: 'right',
                   render: (x) => <Money value={x} noCurrency />
@@ -275,16 +285,20 @@ export function EndOfDayPage(): JSX.Element {
               ]}
             />
           </Card>
-          <Card title="Day summary" style={{ marginTop: 16 }}>
-            <Statistic title="Total sales" value={0} formatter={() => <Money value={total} />} />
+          <Card title={t('Day summary')} style={{ marginTop: 16 }}>
             <Statistic
-              title="Total expenses"
+              title={t('Total sales')}
+              value={0}
+              formatter={() => <Money value={total} />}
+            />
+            <Statistic
+              title={t('Total expenses')}
               value={0}
               formatter={() => <Money value={-expenseTotal} />}
             />
             <Divider style={{ margin: '12px 0' }} />
             <Statistic
-              title="Net for the day"
+              title={t('Net for the day')}
               value={0}
               formatter={() => (
                 <Typography.Title

@@ -1,7 +1,10 @@
 import type { WebContents } from 'electron'
 import type { z } from 'zod'
 import { AppError, forbidden } from '../errors'
-import { getSessionUser } from '../session'
+import { getSessionUser, isSessionIdle, setSessionUser } from '../session'
+import { log } from '../logger'
+import { audit } from '../services/audit'
+import { getSettings } from '../services/settings'
 import type { SessionUser } from '../../shared/types'
 
 /**
@@ -71,6 +74,21 @@ export function registerModule<A>(name: string, routes: RouteMap<A>): void {
   }
 }
 
+/**
+ * Sign out a session left idle past the limit in Settings, before any action runs,
+ * so owner rights are gone even if the screen did not sign out by itself.
+ */
+function expireIdleSession(): string | null {
+  const user = getSessionUser()
+  if (!user) return null
+  const minutes = getSettings().idleMinutes
+  if (!isSessionIdle(minutes)) return null
+  audit(user.id, 'logout', 'users', user.id, null, { reason: 'idle', minutes })
+  log.info('Signed out after inactivity', { username: user.username, minutes })
+  setSessionUser(null)
+  return `You were signed out after ${minutes} minute${minutes === 1 ? '' : 's'} without activity. Please sign in again.`
+}
+
 export async function dispatch(
   method: string,
   raw: unknown,
@@ -78,7 +96,9 @@ export async function dispatch(
 ): Promise<unknown> {
   const def = registry.get(method)
   if (!def) throw new AppError('NOT_FOUND', `Unknown action: ${method}`)
+  const idleMessage = expireIdleSession()
   const user = getSessionUser()
+  if (idleMessage && def.access !== 'public') throw new AppError('UNAUTHENTICATED', idleMessage)
   if (def.access !== 'public' && !user) {
     throw new AppError('UNAUTHENTICATED', 'Please sign in again.')
   }

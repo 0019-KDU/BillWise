@@ -5,6 +5,7 @@ import { api } from '../../api'
 import { PageHeader } from '../../components/PageHeader'
 import { useQuery } from '../../hooks/useQuery'
 import type { AuditEntry } from '@shared/types'
+import { t } from '../../i18n'
 
 const ACTION_COLORS: Record<string, string> = {
   create: 'green',
@@ -47,8 +48,10 @@ export function AuditPage(): JSX.Element {
   return (
     <>
       <PageHeader
-        title="Audit log"
-        subtitle="Every create, edit, void, delete and status change, with who did it and when."
+        title={t('Audit log')}
+        subtitle={t(
+          'Every create, edit, void, delete and status change, with who did it and when.'
+        )}
       />
       <Card>
         <Space wrap style={{ marginBottom: 16 }}>
@@ -66,7 +69,7 @@ export function AuditPage(): JSX.Element {
           />
           <Input
             allowClear
-            placeholder="Table, e.g. bills"
+            placeholder={t('Table, e.g. bills')}
             style={{ width: 200 }}
             onChange={(e) => {
               setPage(1)
@@ -92,7 +95,7 @@ export function AuditPage(): JSX.Element {
               <Space align="start" size={24} style={{ width: '100%' }}>
                 {r.oldValue && (
                   <div>
-                    <Typography.Text strong>Before</Typography.Text>
+                    <Typography.Text strong>{t('Before')}</Typography.Text>
                     <pre style={{ maxWidth: 520, whiteSpace: 'pre-wrap', fontSize: 12 }}>
                       {pretty(r.oldValue)}
                     </pre>
@@ -100,7 +103,7 @@ export function AuditPage(): JSX.Element {
                 )}
                 {r.newValue && (
                   <div>
-                    <Typography.Text strong>After</Typography.Text>
+                    <Typography.Text strong>{t('After')}</Typography.Text>
                     <pre style={{ maxWidth: 520, whiteSpace: 'pre-wrap', fontSize: 12 }}>
                       {pretty(r.newValue)}
                     </pre>
@@ -111,18 +114,18 @@ export function AuditPage(): JSX.Element {
           }}
           columns={[
             {
-              title: 'When',
+              title: t('When'),
               dataIndex: 'createdAt',
               render: (v) => dayjs(v).format('DD/MM/YYYY HH:mm:ss')
             },
-            { title: 'User', dataIndex: 'username' },
+            { title: t('User'), dataIndex: 'username' },
             {
-              title: 'Action',
+              title: t('Action'),
               dataIndex: 'action',
               render: (a) => <Tag color={ACTION_COLORS[a]}>{a}</Tag>
             },
-            { title: 'Table', dataIndex: 'tableName' },
-            { title: 'Record', dataIndex: 'recordId' }
+            { title: t('Table'), dataIndex: 'tableName' },
+            { title: t('Record'), dataIndex: 'recordId' }
           ]}
         />
       </Card>

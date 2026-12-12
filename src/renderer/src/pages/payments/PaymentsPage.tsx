@@ -12,6 +12,7 @@ import { PaymentFormModal } from './PaymentFormModal'
 import { PaymentTable } from './PaymentTable'
 import { PAYMENT_METHODS, PAYMENT_METHOD_LABELS, type PaymentMethod } from '@shared/constants'
 import { monthRange, currentMonth } from '@shared/dates'
+import { t } from '../../i18n'
 
 export function PaymentsPage(): JSX.Element {
   const { isOwner } = useAuth()
@@ -37,16 +38,16 @@ export function PaymentsPage(): JSX.Element {
   return (
     <>
       <PageHeader
-        title="Payments"
+        title={t('Payments')}
         subtitle={
           <>
-            Paid in this period: <Money value={total} strong />
+            {t('Paid in this period:')} <Money value={total} strong />
           </>
         }
         extra={
           isOwner && (
             <Button type="primary" icon={<PlusOutlined />} onClick={() => setAdding(true)}>
-              Record payment
+              {t('Record payment')}
             </Button>
           )
         }
@@ -66,22 +67,22 @@ export function PaymentsPage(): JSX.Element {
           <SupplierSelect
             allowClear
             includeInactive
-            placeholder="All suppliers"
+            placeholder={t('All suppliers')}
             style={{ width: 220 }}
             value={supplierId}
             onChange={(v) => setSupplierId(v)}
           />
           <Select
             allowClear
-            placeholder="Any method"
+            placeholder={t('Any method')}
             style={{ width: 160 }}
             value={method}
             onChange={setMethod}
-            options={PAYMENT_METHODS.map((m) => ({ value: m, label: PAYMENT_METHOD_LABELS[m] }))}
+            options={PAYMENT_METHODS.map((m) => ({ value: m, label: t(PAYMENT_METHOD_LABELS[m]) }))}
           />
           <Space>
             <Switch size="small" checked={includeReversed} onChange={setIncludeReversed} />
-            <Typography.Text>Show reversed</Typography.Text>
+            <Typography.Text>{t('Show reversed')}</Typography.Text>
           </Space>
         </Space>
         <PaymentTable payments={data} loading={loading} onChanged={reload} />

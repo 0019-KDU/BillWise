@@ -1,6 +1,7 @@
 import { PaperClipOutlined, DeleteOutlined } from '@ant-design/icons'
 import { App, Button, Space, Typography } from 'antd'
 import { api, errorMessage } from '../api'
+import { t } from '../i18n'
 
 export interface FileChoice {
   token: string | null
@@ -40,10 +41,10 @@ export function FilePicker({
   return (
     <Space wrap>
       <Button icon={<PaperClipOutlined />} onClick={pick}>
-        {label ?? (kind === 'image' ? 'Choose image' : 'Attach photo or PDF')}
+        {label ?? (kind === 'image' ? t('Choose image') : t('Attach photo or PDF'))}
       </Button>
       {current.fileName && <Typography.Text>{current.fileName}</Typography.Text>}
-      {showExisting && <Typography.Text type="secondary">File attached</Typography.Text>}
+      {showExisting && <Typography.Text type="secondary">{t('File attached')}</Typography.Text>}
       {(current.token || showExisting) && (
         <Button
           size="small"
@@ -52,7 +53,7 @@ export function FilePicker({
           icon={<DeleteOutlined />}
           onClick={() => onChange?.({ token: null, fileName: null, remove: true })}
         >
-          Remove
+          {t('Remove')}
         </Button>
       )}
     </Space>

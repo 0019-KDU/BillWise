@@ -1,6 +1,6 @@
 /* Shared by the on-screen report preview and the hidden print window. */
 .report {
-  font-family: 'Segoe UI', Arial, sans-serif;
+  font-family: 'Segoe UI', 'Nirmala UI', 'Iskoola Pota', Arial, sans-serif;
   font-size: 11px;
   color: #111;
   background: #fff;

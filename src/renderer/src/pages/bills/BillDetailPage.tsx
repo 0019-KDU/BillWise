@@ -27,6 +27,7 @@ import { PaymentTable } from '../payments/PaymentTable'
 import { dueText } from '../../components/BillTable'
 import { BillFormModal } from './BillFormModal'
 import { formatDate } from '@shared/dates'
+import { t } from '../../i18n'
 
 export function BillDetailPage(): JSX.Element {
   const id = Number(useParams().id)
@@ -49,8 +50,8 @@ export function BillDetailPage(): JSX.Element {
     return (
       <Result
         status="404"
-        title="Bill not found"
-        extra={<Button onClick={() => navigate('/bills')}>Back to bills</Button>}
+        title={t('Bill not found')}
+        extra={<Button onClick={() => navigate('/bills')}>{t('Back to bills')}</Button>}
       />
     )
   const b = bill.data
@@ -62,8 +63,8 @@ export function BillDetailPage(): JSX.Element {
         title={
           <Space>
             <Button type="text" icon={<ArrowLeftOutlined />} onClick={() => navigate(-1)} />
-            Bill {b?.invoiceNo}
-            {b && <BillStatusTag status={b.status} />}
+            {t('Bill')} {b?.invoiceNo}
+            {b && <BillStatusTag status={b.status} overdue={b.isOverdue} />}
           </Space>
         }
         subtitle={
@@ -83,21 +84,21 @@ export function BillDetailPage(): JSX.Element {
                     api.bills.openAttachment({ id }).catch((e) => message.error(errorMessage(e)))
                   }
                 >
-                  Open scan
+                  {t('Open scan')}
                 </Button>
               )}
               {canPay && (
                 <Button type="primary" onClick={() => setPaying(true)}>
-                  Record payment
+                  {t('Record payment')}
                 </Button>
               )}
               {isOwner && !b.isVoid && (
                 <>
                   <Button icon={<EditOutlined />} onClick={() => setEditing(true)}>
-                    Edit
+                    {t('Edit')}
                   </Button>
                   <Button danger icon={<StopOutlined />} onClick={() => setVoiding(true)}>
-                    Void
+                    {t('Void')}
                   </Button>
                 </>
               )}
@@ -110,58 +111,60 @@ export function BillDetailPage(): JSX.Element {
           type="warning"
           showIcon
           style={{ marginBottom: 16 }}
-          message="This bill is void"
+          message={t('This bill is void')}
           description={b.voidReason}
         />
       )}
       <Row gutter={16} style={{ marginBottom: 16 }}>
         <Col span={8}>
           <Card loading={bill.loading}>
-            <Statistic title="Total" value={money(b?.total)} />
+            <Statistic title={t('Total')} value={money(b?.total)} />
           </Card>
         </Col>
         <Col span={8}>
           <Card loading={bill.loading}>
-            <Statistic title="Paid" value={money(b?.paidAmount)} />
+            <Statistic title={t('Paid')} value={money(b?.paidAmount)} />
           </Card>
         </Col>
         <Col span={8}>
           <Card loading={bill.loading}>
             <Statistic
-              title="Balance left to pay"
+              title={t('Balance left to pay')}
               value={money(b?.isVoid ? 0 : b?.balance)}
               valueStyle={{ color: b?.isOverdue ? '#cf1322' : undefined }}
             />
           </Card>
         </Col>
       </Row>
-      <Card title="Bill details" loading={bill.loading} style={{ marginBottom: 16 }}>
+      <Card title={t('Bill details')} loading={bill.loading} style={{ marginBottom: 16 }}>
         {b && (
           <Descriptions column={3}>
-            <Descriptions.Item label="Invoice number">{b.invoiceNo}</Descriptions.Item>
-            <Descriptions.Item label="Invoice date">{formatDate(b.invoiceDate)}</Descriptions.Item>
-            <Descriptions.Item label="Date received">
+            <Descriptions.Item label={t('Invoice number')}>{b.invoiceNo}</Descriptions.Item>
+            <Descriptions.Item label={t('Invoice date')}>
+              {formatDate(b.invoiceDate)}
+            </Descriptions.Item>
+            <Descriptions.Item label={t('Date received')}>
               {formatDate(b.receivedDate)}
             </Descriptions.Item>
-            <Descriptions.Item label="Due date">
+            <Descriptions.Item label={t('Due date')}>
               {formatDate(b.dueDate)}&nbsp;
               <Typography.Text type={b.isOverdue ? 'danger' : 'secondary'}>
                 {dueText(b)}
               </Typography.Text>
             </Descriptions.Item>
-            <Descriptions.Item label="Amount before tax">
+            <Descriptions.Item label={t('Amount before tax')}>
               <Money value={b.subtotal} />
             </Descriptions.Item>
-            <Descriptions.Item label="Tax">
+            <Descriptions.Item label={t('Tax')}>
               <Money value={b.taxAmount} />
             </Descriptions.Item>
-            <Descriptions.Item label="Notes" span={3}>
+            <Descriptions.Item label={t('Notes')} span={3}>
               {b.notes}
             </Descriptions.Item>
           </Descriptions>
         )}
       </Card>
-      <Card title="Payment history">
+      <Card title={t('Payment history')}>
         <PaymentTable
           payments={payments.data}
           loading={payments.loading}
@@ -190,14 +193,16 @@ export function BillDetailPage(): JSX.Element {
       />
       <ReasonModal
         open={voiding}
-        title="Void this bill"
-        okText="Void bill"
-        description="A void bill stays in history but no longer counts as owed. Its payments stay recorded. This cannot be undone."
+        title={t('Void this bill')}
+        okText={t('Void bill')}
+        description={t(
+          'A void bill stays in history but no longer counts as owed. Its payments stay recorded. This cannot be undone.'
+        )}
         onCancel={() => setVoiding(false)}
         onConfirm={async (reason) => {
           try {
             await api.bills.void({ id, reason })
-            message.success('Bill voided.')
+            message.success(t('Bill voided.'))
             setVoiding(false)
             reloadAll()
           } catch (err) {

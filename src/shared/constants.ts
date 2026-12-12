@@ -81,4 +81,5 @@ export const DEFAULT_EXPENSE_CATEGORIES = [
 export const DEFAULT_EXPENSE_PAYMENT_METHODS = ['Cash', 'Card', 'Bank transfer', 'Cheque']
 
 export const DEFAULT_REMINDER_DAYS = 7
+export const DEFAULT_IDLE_MINUTES = 15
 export const AUTO_BACKUP_KEEP = 30

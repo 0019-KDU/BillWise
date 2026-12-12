@@ -22,7 +22,7 @@ BillWise uses Electron with React and TypeScript, and an embedded SQLite databas
 | UI | React + TypeScript | Typed forms and screens |
 | UI kit | Ant Design (or MUI) | Ready tables, forms, date pickers |
 | Database | SQLite via better-sqlite3 | One local file, fast, no server |
-| Query layer | Drizzle ORM | Typed queries and migrations |
+| Query layer | SQL with prepared statements | Versioned migrations, no ORM |
 | Validation | Zod | Same rules for forms and IPC |
 | Charts | Recharts | Dashboard charts |
 | PDF | Electron `webContents.printToPDF` | Render an HTML report page, save as PDF |
@@ -43,7 +43,7 @@ The dashboard is the home screen. It shows what needs action today at a glance.
 
 - **Summary cards:** today's sales, today's expenses, total unpaid bills, overdue amount.
 - **Bills due soon:** bills due in the next 7 days, sorted by due date, with a "Pay" button.
-- **Overdue bills:** unpaid bills past their due date, shown in red.
+- **Overdue bills:** bills with money still owed (unpaid or partly paid) past their due date, shown in red. The overdue amount here matches the Overdue filter on the Bills page.
 - **Cheques to watch:** received cheques ready to deposit, and issued cheques that will clear in the next 7 days.
 - **This month so far:** total sales, expenses, bills paid and net profit.
 - **Sales chart:** daily sales for the last 30 days.
@@ -151,7 +151,7 @@ The owner picks a month and BillWise saves one PDF with every figure for that mo
 
 ## Settings, backup and security
 
-Settings hold the shop's details and rules; backup protects the single database file.
+Settings hold the shop's details and rules; backup protects the database and every attached file.
 
 **Settings**
 
@@ -163,15 +163,19 @@ Settings hold the shop's details and rules; backup protects the single database 
 
 **Backup and restore**
 
-- **Manual backup:** one click copies the database to a chosen folder (USB drive or a Google Drive synced folder) as `BillWise-backup-YYYY-MM-DD.db`.
-- **Auto backup:** on app close, copy to the backup folder; keep the last 30 copies.
-- **Safe copy:** use SQLite's backup API, not a plain file copy, so the copy is never half-written.
-- **Restore:** pick a backup file; the app checks it, saves a copy of the current database first, then replaces it and restarts.
+- **Manual backup:** one click writes a zip with the database, bill scans, receipts and logo to a chosen folder (USB drive or a Google Drive synced folder) as `BillWise-backup-YYYY-MM-DD-HHMMSS.zip`. A manifest records each file's size and SHA-256.
+- **Auto backup:** on app close, the same zip in the backup folder; keep the last 30 copies.
+- **Safe copy:** use SQLite's backup API, not a plain file copy; the zip is read back and checked before it is kept, so a backup is never half-written.
+- **Restore:** pick a backup (.zip, or an older .db); the app checks every file, saves a full copy of the current data first, then replaces it and restarts. If the swap fails, the current data is put back unchanged.
+- **Before a database update:** a checked copy is made first; if it cannot be made, or the update fails, nothing is changed.
 
 **Users and security**
 
 - Login with username and PIN. Two roles: **Owner** (everything) and **Staff** (add bills, sales and expenses only; no delete, no unlock, no settings).
-- PINs are stored hashed (bcrypt), never as plain text.
+- PINs are stored hashed (bcrypt), never as plain text. Owner PINs are 6 to 8 digits, staff PINs 4 to 8.
+- After 4 wrong PINs a name is locked for 30 seconds, doubling up to 30 minutes. The count is stored, so a restart does not clear it.
+- The app signs out after a set time without activity (15 minutes by default, 0 = never).
+- Problems are written to a log file (no PINs or customer records), which the owner can open from Settings.
 - **Audit log:** every create, edit, void and delete is recorded with user and time.
 
 ## Database tables
@@ -203,7 +207,7 @@ These rules keep the numbers correct and must be enforced in the main process, n
 - **Duplicate invoice:** the same supplier cannot have two bills with the same invoice number.
 - **Dates:** due date cannot be before invoice date; received date cannot be before invoice date.
 - **Overpayment:** a payment cannot be more than the bill's remaining balance.
-- **Bill status:** calculated, never typed. Paid if balance is 0; Partly paid if some is paid; Overdue if unpaid and due date is before today; otherwise Unpaid.
+- **Bill status:** calculated, never typed. Paid if balance is 0; Partly paid if some is paid; Overdue if nothing is paid and the due date is before today; otherwise Unpaid. A partly paid bill past its due date keeps the Partly paid status but is also flagged and counted as overdue.
 - **Cheque numbers:** unique per bank and direction.
 - **Bounced issued cheque:** reverses its payment automatically and reopens the bill.
 - **Locked days:** sales and expenses on a locked day cannot be changed by Staff.

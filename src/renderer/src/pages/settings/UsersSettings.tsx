@@ -8,6 +8,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useQuery } from '../../hooks/useQuery'
 import { userCreateInput } from '@shared/schemas'
 import type { User } from '@shared/types'
+import { t } from '../../i18n'
 
 const ROLE_OPTIONS = [
   { value: 'owner', label: 'Owner: everything' },
@@ -54,7 +55,7 @@ export function UsersSettings(): JSX.Element {
     if (!checkWith(userCreateInput, v, form, message)) return
     try {
       await api.users.create(v)
-      message.success('User added.')
+      message.success(t('User added.'))
       setAdding(false)
       void reload()
     } catch (err) {
@@ -64,10 +65,10 @@ export function UsersSettings(): JSX.Element {
 
   return (
     <Card
-      title="Users"
+      title={t('Users')}
       extra={
         <Button type="primary" icon={<PlusOutlined />} onClick={() => setAdding(true)}>
-          Add user
+          {t('Add user')}
         </Button>
       }
     >
@@ -78,30 +79,30 @@ export function UsersSettings(): JSX.Element {
         pagination={false}
         columns={[
           {
-            title: 'Username',
+            title: t('Username'),
             dataIndex: 'username',
             render: (v, u) => (
               <Space>
                 {v}
-                {u.id === me?.id && <Tag>You</Tag>}
+                {u.id === me?.id && <Tag>{t('You')}</Tag>}
               </Space>
             )
           },
           {
-            title: 'Role',
+            title: t('Role'),
             dataIndex: 'role',
             render: (v, u) => (
               <Select
                 size="small"
                 style={{ width: 300 }}
                 value={v}
-                options={ROLE_OPTIONS}
+                options={ROLE_OPTIONS.map((o) => ({ ...o, label: t(o.label) }))}
                 onChange={(role) => update({ id: u.id, role })}
               />
             )
           },
           {
-            title: 'Active',
+            title: t('Active'),
             dataIndex: 'isActive',
             render: (v, u) => (
               <Switch
@@ -111,58 +112,78 @@ export function UsersSettings(): JSX.Element {
               />
             )
           },
-          { title: 'Added', dataIndex: 'createdAt', render: (v) => dayjs(v).format('DD/MM/YYYY') },
+          {
+            title: t('Added'),
+            dataIndex: 'createdAt',
+            render: (v) => dayjs(v).format('DD/MM/YYYY')
+          },
           {
             title: '',
             key: 'pin',
             render: (_, u) => (
               <Button size="small" onClick={() => setResetting(u)}>
-                Reset PIN
+                {t('Reset PIN')}
               </Button>
             )
           }
         ]}
       />
       <Modal
-        title="Add user"
+        title={t('Add user')}
         open={adding}
         onOk={create}
         onCancel={() => setAdding(false)}
-        okText="Add user"
+        okText={t('Add user')}
         destroyOnHidden
       >
         <Form form={form} layout="vertical">
-          <Form.Item name="username" label="Username" rules={[{ required: true }]}>
+          <Form.Item name="username" label={t('Username')} rules={[{ required: true }]}>
             <Input autoFocus />
           </Form.Item>
-          <Form.Item name="pin" label="PIN (4 to 8 digits)" rules={[{ required: true }]}>
+          <Form.Item
+            name="pin"
+            label={t('PIN (4 to 8 digits; 6 or more for an owner)')}
+            rules={[{ required: true }]}
+          >
             <Input.Password inputMode="numeric" maxLength={8} />
           </Form.Item>
-          <Form.Item name="role" label="Role" rules={[{ required: true }]}>
-            <Select options={ROLE_OPTIONS} />
+          <Form.Item name="role" label={t('Role')} rules={[{ required: true }]}>
+            <Select options={ROLE_OPTIONS.map((o) => ({ ...o, label: t(o.label) }))} />
           </Form.Item>
         </Form>
       </Modal>
       <Modal
-        title={`Reset PIN for ${resetting?.username ?? ''}`}
+        title={t('Reset PIN for {username}', { username: resetting?.username ?? '' })}
         open={Boolean(resetting)}
-        okText="Set new PIN"
+        okText={t('Set new PIN')}
         onCancel={() => setResetting(null)}
         onOk={async () => {
           const { pin } = await pinForm.validateFields()
-          if (!/^\d{4,8}$/.test(pin)) {
-            pinForm.setFields([{ name: 'pin', errors: ['PIN must be 4 to 8 digits'] }])
+          const forOwner = resetting?.role === 'owner'
+          if (!(forOwner ? /^\d{6,8}$/ : /^\d{4,8}$/).test(pin)) {
+            const msg = forOwner
+              ? t('An owner PIN must be 6 to 8 digits')
+              : t('PIN must be 4 to 8 digits')
+            pinForm.setFields([{ name: 'pin', errors: [msg] }])
             return
           }
           if (resetting && (await update({ id: resetting.id, pin }))) {
-            message.success('PIN changed.')
+            message.success(t('PIN changed.'))
             setResetting(null)
           }
         }}
         destroyOnHidden
       >
         <Form form={pinForm} layout="vertical">
-          <Form.Item name="pin" label="New PIN" rules={[{ required: true }]}>
+          <Form.Item
+            name="pin"
+            label={
+              resetting?.role === 'owner'
+                ? t('New PIN (6 to 8 digits)')
+                : t('New PIN (4 to 8 digits)')
+            }
+            rules={[{ required: true }]}
+          >
             <Input.Password inputMode="numeric" maxLength={8} autoFocus />
           </Form.Item>
         </Form>

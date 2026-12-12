@@ -17,8 +17,9 @@ import { useSettings } from '../../context/SettingsContext'
 import { useQuery } from '../../hooks/useQuery'
 import { ExpenseFormModal } from '../expenses/ExpenseFormModal'
 import { PaymentFormModal } from '../payments/PaymentFormModal'
-import { formatDate, monthLabel } from '@shared/dates'
+import { formatDate } from '@shared/dates'
 import type { Cheque } from '@shared/types'
+import { monthName, t } from '../../i18n'
 
 function ChequeList({
   cheques,
@@ -62,27 +63,27 @@ export function DashboardPage(): JSX.Element {
   return (
     <>
       <PageHeader
-        title={settings?.shopName || 'Dashboard'}
-        subtitle={d && `Today is ${formatDate(d.today)}`}
+        title={settings?.shopName || t('Dashboard')}
+        subtitle={d && t('Today is {date}', { date: formatDate(d.today) })}
         extra={
           <>
             <Button icon={<FileAddOutlined />} onClick={() => navigate('/bills?new=1')}>
-              Add bill
+              {t('Add bill')}
             </Button>
             {isOwner && (
               <Button icon={<TransactionOutlined />} onClick={() => setPaying(null)}>
-                Record payment
+                {t('Record payment')}
               </Button>
             )}
             <Button icon={<WalletOutlined />} onClick={() => setAddingExpense(true)}>
-              Add expense
+              {t('Add expense')}
             </Button>
             <Button
               type="primary"
               icon={<CalendarOutlined />}
               onClick={() => navigate('/sales/day')}
             >
-              End-of-day entry
+              {t('End-of-day entry')}
             </Button>
           </>
         }
@@ -90,11 +91,11 @@ export function DashboardPage(): JSX.Element {
 
       <Row gutter={16}>
         {[
-          { title: "Today's sales", value: d?.todaySales },
-          { title: "Today's expenses", value: d?.todayExpenses },
-          { title: 'Total unpaid bills', value: d?.totalUnpaid, link: '/bills/next' },
+          { title: t("Today's sales"), value: d?.todaySales },
+          { title: t("Today's expenses"), value: d?.todayExpenses },
+          { title: t('Total unpaid bills'), value: d?.totalUnpaid, link: '/bills/next' },
           {
-            title: 'Overdue amount',
+            title: t('Overdue amount'),
             value: d?.overdueAmount,
             danger: true,
             link: '/bills?status=overdue'
@@ -120,9 +121,11 @@ export function DashboardPage(): JSX.Element {
       <Row gutter={16} style={{ marginTop: 16 }}>
         <Col span={14}>
           <Card
-            title={`Bills due in the next ${d?.reminderDays ?? 7} days`}
+            title={t('Bills due in the next {days} days', { days: d?.reminderDays ?? 7 })}
             extra={
-              <Typography.Link onClick={() => navigate('/bills/next')}>All unpaid</Typography.Link>
+              <Typography.Link onClick={() => navigate('/bills/next')}>
+                {t('All unpaid')}
+              </Typography.Link>
             }
             style={{ marginBottom: 16 }}
           >
@@ -134,7 +137,7 @@ export function DashboardPage(): JSX.Element {
               onPay={isOwner ? (b) => setPaying(b.id) : undefined}
             />
           </Card>
-          <Card title={<Typography.Text type="danger">Overdue bills</Typography.Text>}>
+          <Card title={<Typography.Text type="danger">{t('Overdue bills')}</Typography.Text>}>
             <BillTable
               bills={d?.overdue}
               loading={loading}
@@ -146,23 +149,23 @@ export function DashboardPage(): JSX.Element {
         </Col>
         <Col span={10}>
           <Card
-            title={d ? `${monthLabel(d.month.month)} so far` : 'This month'}
+            title={d ? t('{month} so far', { month: monthName(d.month.month) }) : t('This month')}
             loading={loading}
             style={{ marginBottom: 16 }}
           >
             <Row gutter={[16, 16]}>
               <Col span={12}>
-                <Statistic title="Sales" value={money(d?.month.sales)} />
+                <Statistic title={t('Sales')} value={money(d?.month.sales)} />
               </Col>
               <Col span={12}>
-                <Statistic title="Expenses" value={money(d?.month.expenses)} />
+                <Statistic title={t('Expenses')} value={money(d?.month.expenses)} />
               </Col>
               <Col span={12}>
-                <Statistic title="Bills paid" value={money(d?.month.billsPaid)} />
+                <Statistic title={t('Bills paid')} value={money(d?.month.billsPaid)} />
               </Col>
               <Col span={12}>
                 <Statistic
-                  title="Net profit"
+                  title={t('Net profit')}
                   value={money(d?.month.netProfit)}
                   valueStyle={{ color: (d?.month.netProfit ?? 0) < 0 ? '#cf1322' : '#389e0d' }}
                 />
@@ -170,31 +173,33 @@ export function DashboardPage(): JSX.Element {
             </Row>
           </Card>
           <Card
-            title="Cheques to watch"
+            title={t('Cheques to watch')}
             loading={loading}
             extra={
-              <Typography.Link onClick={() => navigate('/cheques')}>All cheques</Typography.Link>
+              <Typography.Link onClick={() => navigate('/cheques')}>
+                {t('All cheques')}
+              </Typography.Link>
             }
           >
-            <Typography.Text strong>Ready to deposit</Typography.Text>
+            <Typography.Text strong>{t('Ready to deposit')}</Typography.Text>
             <ChequeList
               cheques={d?.chequesToDeposit ?? []}
-              empty="Nothing to deposit"
-              note="dated"
+              empty={t('Nothing to deposit')}
+              note={t('dated')}
             />
             <Typography.Text strong style={{ display: 'block', marginTop: 12 }}>
-              Keep funds ready
+              {t('Keep funds ready')}
             </Typography.Text>
             <ChequeList
               cheques={d?.chequesToFund ?? []}
-              empty="No issued cheques clearing soon"
-              note="clears"
+              empty={t('No issued cheques clearing soon')}
+              note={t('clears')}
             />
           </Card>
         </Col>
       </Row>
 
-      <Card title="Daily sales, last 30 days" style={{ marginTop: 16 }} loading={loading}>
+      <Card title={t('Daily sales, last 30 days')} style={{ marginTop: 16 }} loading={loading}>
         <div style={{ width: '100%', height: 260 }}>
           <ResponsiveContainer>
             <BarChart data={chartData} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>

@@ -4,7 +4,11 @@ import { extname, join } from 'path'
 import { getSqlite } from '../db/client'
 import { AppError, notFound, rule } from '../errors'
 import { audit } from './audit'
-import { DEFAULT_EXPENSE_PAYMENT_METHODS, DEFAULT_REMINDER_DAYS } from '../../shared/constants'
+import {
+  DEFAULT_EXPENSE_PAYMENT_METHODS,
+  DEFAULT_IDLE_MINUTES,
+  DEFAULT_REMINDER_DAYS
+} from '../../shared/constants'
 import type { AppSettings, ExpenseCategory, TaxRate } from '../../shared/types'
 import type { CategoryInput, SettingsInput, TaxRateInput } from '../../shared/schemas'
 
@@ -28,7 +32,8 @@ const DEFAULTS: AppSettings = {
   salesTaxInclusive: true,
   expensePaymentMethods: DEFAULT_EXPENSE_PAYMENT_METHODS,
   backupFolder: null,
-  autoBackup: true
+  autoBackup: true,
+  idleMinutes: DEFAULT_IDLE_MINUTES
 }
 
 export function getSettings(): AppSettings {

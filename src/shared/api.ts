@@ -27,6 +27,7 @@ import type {
   TaxSummary,
   User
 } from './types'
+import type { Language } from './i18n'
 
 /**
  * The full contract between the React screens and the main process.
@@ -42,6 +43,8 @@ export interface AuthApi {
   login(input: S.LoginInput): Promise<SessionUser>
   logout(): Promise<void>
   changePin(input: S.ChangePinInput): Promise<void>
+  /** The user is active: keeps the session from timing out. */
+  touch(): Promise<void>
 }
 
 export interface UsersApi {
@@ -72,8 +75,17 @@ export interface SuppliersApi {
 
 export type BillToPay = Bill & { runningTotal: Cents }
 
+export interface BillPage {
+  rows: Bill[]
+  /** Bills matching the filters, across all pages. */
+  total: number
+  /** Balance left to pay on the matching bills, void bills excluded. */
+  totalBalance: Cents
+}
+
 export interface BillsApi {
   list(input?: S.BillListInput): Promise<Bill[]>
+  page(input: S.BillPageInput): Promise<BillPage>
   get(input: IdInput): Promise<Bill>
   save(input: S.BillInput): Promise<Bill>
   void(input: { id: number; reason: string }): Promise<Bill>
@@ -154,7 +166,7 @@ export interface BackupApi {
   status(): Promise<BackupStatus>
   chooseFolder(): Promise<string | null>
   backupNow(): Promise<BackupInfo | null>
-  restore(): Promise<{ restored: boolean }>
+  restore(): Promise<{ restored: boolean; missingFiles?: number }>
 }
 
 export interface AuditApi {
@@ -175,6 +187,10 @@ export interface SystemInfo {
 export interface SystemApi {
   info(): Promise<SystemInfo>
   openDataFolder(): Promise<void>
+  /** Open the folder with BillWise's log files, to send them for support. */
+  openLogsFolder(): Promise<void>
+  /** The screen language, for the main process's own dialogs. */
+  setLanguage(input: { language: Language }): Promise<void>
 }
 
 export interface BillWiseApi {

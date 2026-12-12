@@ -1,12 +1,15 @@
 import { app, shell } from 'electron'
 import { z } from 'zod'
 import { action, route, type RouteMap } from '../router'
+import { touchSession } from '../../session'
 import { databasePath } from '../../db/client'
 import { SCHEMA_VERSION } from '../../db/migrations'
 import * as users from '../../services/users'
 import * as settings from '../../services/settings'
 import * as backup from '../../services/backup'
 import { listAudit } from '../../services/audit'
+import { log, logsFolder } from '../../logger'
+import { mkdirSync } from 'fs'
 import { pickFile, storePickedFile, removeStoredFile, dataFolder } from '../../services/files'
 import * as S from '../../../shared/schemas'
 import type {
@@ -18,13 +21,16 @@ import type {
   SystemApi,
   UsersApi
 } from '../../../shared/api'
+import { LANGUAGES } from '../../../shared/i18n'
+import { setMainLanguage } from '../../language'
 
 export const authRoutes: RouteMap<AuthApi> = {
   status: action('public', () => users.authStatus()),
   setupOwner: route('public', S.setupOwnerInput, (input) => users.setupOwner(input)),
   login: route('public', S.loginInput, (input) => users.login(input)),
   logout: action('public', () => users.logout()),
-  changePin: route('user', S.changePinInput, (input, ctx) => users.changePin(input, ctx.user))
+  changePin: route('user', S.changePinInput, (input, ctx) => users.changePin(input, ctx.user)),
+  touch: action('user', () => touchSession())
 }
 
 export const usersRoutes: RouteMap<UsersApi> = {
@@ -90,5 +96,13 @@ export const systemRoutes: RouteMap<SystemApi> = {
   })),
   openDataFolder: action('owner', async () => {
     await shell.openPath(dataFolder())
+  }),
+  setLanguage: route('public', z.object({ language: z.enum(LANGUAGES) }), (input) =>
+    setMainLanguage(input.language)
+  ),
+  openLogsFolder: action('owner', async () => {
+    mkdirSync(logsFolder(), { recursive: true })
+    log.info('Logs folder opened by the owner')
+    await shell.openPath(logsFolder())
   })
 }

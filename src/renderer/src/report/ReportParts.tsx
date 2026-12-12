@@ -4,6 +4,7 @@ import { formatDate } from '@shared/dates'
 import type { Cents } from '@shared/money'
 import type { AppSettings } from '@shared/types'
 import './report.css'
+import { locale, t } from '../i18n'
 
 export interface ShopInfo {
   shopName: string
@@ -39,7 +40,7 @@ export function ReportHeader({
       <div className="shop">
         {shop.logoDataUrl && <img src={shop.logoDataUrl} alt="" />}
         <div>
-          <h1>{shop.shopName || 'BillWise'}</h1>
+          <h1>{shop.shopName || t('BillWise')}</h1>
           {shop.shopAddress && <div className="muted">{shop.shopAddress}</div>}
           <div className="muted">
             {[
@@ -55,8 +56,9 @@ export function ReportHeader({
         <h1>{title}</h1>
         {period && <div>{period}</div>}
         <div className="muted">
-          Generated {formatDate((generatedAt ?? new Date().toISOString()).slice(0, 10))}{' '}
-          {new Date(generatedAt ?? Date.now()).toLocaleTimeString('en-GB', {
+          {t('Generated')} {formatDate((generatedAt ?? new Date().toISOString()).slice(0, 10))}{' '}
+          {new Date(generatedAt ?? Date.now()).toLocaleTimeString(locale(), {
+            hourCycle: 'h23',
             hour: '2-digit',
             minute: '2-digit'
           })}

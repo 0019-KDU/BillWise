@@ -8,6 +8,7 @@ import { todayIso } from '@shared/dates'
 import { chequeInput } from '@shared/schemas'
 import type { ChequeDirection } from '@shared/constants'
 import type { Cheque } from '@shared/types'
+import { t } from '../../i18n'
 
 interface Props {
   open: boolean
@@ -58,7 +59,7 @@ export function ChequeFormModal({
     setBusy(true)
     try {
       const saved = await api.cheques.save(payload)
-      message.success(cheque ? 'Cheque updated.' : 'Cheque added.')
+      message.success(cheque ? t('Cheque updated.') : t('Cheque added.'))
       onSaved(saved)
     } catch (err) {
       showFormError(form, err, message)
@@ -71,29 +72,29 @@ export function ChequeFormModal({
 
   return (
     <Modal
-      title={cheque ? `Edit cheque ${cheque.chequeNo}` : 'Add cheque'}
+      title={cheque ? t('Edit cheque {chequeNo}', { chequeNo: cheque.chequeNo }) : t('Add cheque')}
       open={open}
       onOk={submit}
       onCancel={onClose}
-      okText="Save cheque"
+      okText={t('Save cheque')}
       okButtonProps={{ loading: busy }}
       width={640}
       destroyOnHidden
     >
       <Form form={form} layout="vertical">
-        <Form.Item name="direction" label="Type">
+        <Form.Item name="direction" label={t('Type')}>
           <Radio.Group
             optionType="button"
             buttonStyle="solid"
             disabled={Boolean(cheque)}
             options={[
-              { value: 'received', label: 'Received from a customer' },
-              { value: 'issued', label: 'Issued to a supplier' }
+              { value: 'received', label: t('Received from a customer') },
+              { value: 'issued', label: t('Issued to a supplier') }
             ]}
           />
         </Form.Item>
         {direction === 'issued' && (
-          <Form.Item name="supplierId" label="Supplier (optional)">
+          <Form.Item name="supplierId" label={t('Supplier (optional)')}>
             <SupplierSelect
               allowClear
               onChange={(_id, s) => {
@@ -104,33 +105,33 @@ export function ChequeFormModal({
         )}
         <Form.Item
           name="partyName"
-          label={direction === 'received' ? 'Customer name' : 'Payee'}
-          rules={[{ required: true, message: 'Enter the name' }]}
+          label={direction === 'received' ? t('Customer name') : t('Payee')}
+          rules={[{ required: true, message: t('Enter the name') }]}
         >
           <Input />
         </Form.Item>
         <Row gutter={16}>
           <Col span={8}>
-            <Form.Item name="chequeNo" label="Cheque number" rules={[{ required: true }]}>
+            <Form.Item name="chequeNo" label={t('Cheque number')} rules={[{ required: true }]}>
               <Input />
             </Form.Item>
           </Col>
           <Col span={8}>
-            <Form.Item name="bank" label="Bank" rules={[{ required: true }]}>
+            <Form.Item name="bank" label={t('Bank')} rules={[{ required: true }]}>
               <Input />
             </Form.Item>
           </Col>
           <Col span={8}>
-            <Form.Item name="branch" label="Branch">
+            <Form.Item name="branch" label={t('Branch')}>
               <Input />
             </Form.Item>
           </Col>
           <Col span={8}>
             <Form.Item
               name="chequeDate"
-              label="Cheque date"
+              label={t('Cheque date')}
               rules={[{ required: true }]}
-              extra="Post-dated is fine"
+              extra={t('Post-dated is fine')}
             >
               <DateInput />
             </Form.Item>
@@ -138,22 +139,22 @@ export function ChequeFormModal({
           <Col span={8}>
             <Form.Item
               name="amount"
-              label="Amount"
+              label={t('Amount')}
               rules={[{ required: true }]}
-              extra={linked ? 'Linked to a payment' : undefined}
+              extra={linked ? t('Linked to a payment') : undefined}
             >
               <MoneyInput disabled={linked} />
             </Form.Item>
           </Col>
           {direction === 'received' && (
             <Col span={8}>
-              <Form.Item name="receivedDate" label="Date received">
+              <Form.Item name="receivedDate" label={t('Date received')}>
                 <DateInput />
               </Form.Item>
             </Col>
           )}
         </Row>
-        <Form.Item name="notes" label="Notes">
+        <Form.Item name="notes" label={t('Notes')}>
           <Input.TextArea rows={2} />
         </Form.Item>
       </Form>

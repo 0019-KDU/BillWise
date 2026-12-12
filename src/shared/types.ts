@@ -49,6 +49,8 @@ export interface AppSettings {
   expensePaymentMethods: string[]
   backupFolder: string | null
   autoBackup: boolean
+  /** Sign out after this many minutes without use; 0 never signs out. */
+  idleMinutes: number
 }
 
 export interface TaxRate extends RecordMeta {

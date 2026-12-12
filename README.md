@@ -33,7 +33,7 @@ The full functional specification is in [docs/functional-specification.md](docs/
 | Build tool | electron-vite (main + preload + renderer) |
 | UI | React 18 + TypeScript, Ant Design 5, Recharts |
 | Database | SQLite via better-sqlite3 (WAL mode) |
-| Schema / query layer | Drizzle ORM table definitions, versioned SQL migrations, prepared statements |
+| Schema / query layer | Versioned SQL migrations and prepared statements (no ORM) |
 | Validation | Zod schemas shared by forms and IPC handlers |
 | PDF | Hidden window + `webContents.printToPDF` (A4, page numbers) |
 | Installer | electron-builder (NSIS) |
@@ -62,7 +62,9 @@ React screens ──window.billwise.invoke('bills.list', input)──▶ preload
 | Database | `%APPDATA%\BillWise\billwise.db` |
 | Bill scans, receipts, logo | `%APPDATA%\BillWise\attachments\` |
 | Backups | `Documents\BillWise Backups\` by default; choose a USB drive or a Google Drive synced folder in Settings |
-| Safety copy before a restore | `%APPDATA%\BillWise\restore-safety-copies\` |
+| Safety copy before a restore | `%APPDATA%\BillWise\restore-safety-copies\` (last 10) |
+| Safety copy before a database update | `%APPDATA%\BillWise\pre-update-backups\` (last 5) |
+| Log files | `%APPDATA%\BillWise\logs\` (Settings → About and support → Open logs) |
 
 - **Money** is stored as whole cents in `INTEGER` columns (LKR 1,250.50 → `125050`). No floating point for money.
 - **Dates** are ISO text `YYYY-MM-DD`.
@@ -71,11 +73,30 @@ React screens ──window.billwise.invoke('bills.list', input)──▶ preload
 
 ### Backups
 
-- **Back up now** writes `BillWise-backup-YYYY-MM-DD.db` to the backup folder.
-- **Auto backup** runs when the app closes and keeps the last 30 copies.
-- Backups use SQLite's online backup API and are written to a `.partial` file that is renamed only when complete, so a copy is never half-written.
-- **Restore** checks the file (integrity, schema version, tables), saves a copy of the current database, replaces it and restarts.
-- Backups contain the database only. Copy `%APPDATA%\BillWise\attachments` too if you want the scans.
+- A backup is one `.zip` file holding the database, every bill scan and receipt, the logo, and a `manifest.json` with each file's size and SHA-256.
+- **Back up now** writes `BillWise-backup-YYYY-MM-DD-HHMMSS.zip`, so several backups a day are all kept.
+- **Auto backup** runs when the app closes and keeps the last 30 copies (`BillWise-autobackup-…zip`).
+- The database is copied with SQLite's online backup API. The zip is written to a `.partial` file, read back and checked in full, and only then renamed, so a backup that exists is complete.
+- **Restore** accepts a `.zip` or an older database-only `.db` backup. It checks every file against the manifest, checks the database (integrity, schema version, tables) and refuses unsafe file names. It then makes a full safety copy of the current data and swaps the files in. If any step fails, for example because antivirus has a file open, everything is put back and the current data is kept.
+- **Before a database update** (a new BillWise version with a schema change), a checked copy of the database is made first. If the copy cannot be made, or the update fails, nothing is changed.
+- A zip backup can hold at most 4 GB.
+
+### Sign-in and security
+
+- Owner PINs are 6 to 8 digits; staff PINs are 4 to 8 digits. Existing shorter owner PINs keep working until changed.
+- After 4 wrong PINs, the name is locked for 30 seconds, doubling with each further wrong PIN up to 30 minutes. Wrong PINs are stored in the database, so restarting BillWise does not reset the lock.
+- BillWise signs out after 15 minutes without mouse or keyboard activity. Change this in Settings → General → Security (0 = never).
+- The log never contains PINs, PIN hashes or file tokens.
+
+## Languages
+
+BillWise runs in **English** or **Sinhala (සිංහල)**. Pick the language with the switch on the sign-in screen or in the top bar; each computer remembers its choice. Every screen, message, error and PDF report follows it. Data you type (supplier names, notes, categories) is shown as entered.
+
+- Translations live in `src/shared/i18n/si.ts`, keyed by the English text. A text without an entry shows in English.
+- Screens use `t('English text')` from `src/renderer/src/i18n.tsx`; values go in as `t('Edit bill {invoiceNo}', { invoiceNo })`.
+- Errors from the main process stay in English in the code and are translated on screen, values included.
+- `node scripts/i18n-keys.cjs --missing` lists texts with no Sinhala entry. `npm run test:unit` fails if any is missing or a translation drops a `{value}`.
+- Sinhala uses the Nirmala UI font that comes with Windows 8.1 and later.
 
 ## Roles
 
@@ -97,7 +118,8 @@ React screens ──window.billwise.invoke('bills.list', input)──▶ preload
 - The same supplier cannot have two live bills with the same invoice number.
 - Due date and received date cannot be before the invoice date; total = amount before tax + tax.
 - A payment cannot be more than the bill's remaining balance.
-- Status: Paid if the balance is 0, Partly paid if some is paid, Overdue if unpaid and past due, otherwise Unpaid.
+- Status: Paid if the balance is 0, Partly paid if some is paid, Overdue if unpaid and past due, otherwise Unpaid. A partly paid bill past its due date is also counted as overdue everywhere (dashboard, Bills page filter, reports) and shows an Overdue tag.
+- Payment, expense and cheque status dates cannot be in the future; a payment cannot be dated before its invoice.
 - Cheque numbers are unique per bank and direction; only allowed status moves are accepted.
 - A bounced (or cancelled) issued cheque reverses its payment and reopens the bill automatically.
 - Staff cannot change sales or expenses on a locked day.
@@ -107,7 +129,7 @@ React screens ──window.billwise.invoke('bills.list', input)──▶ preload
 
 ## Getting started (development)
 
-Requirements: Node.js 20 or later. On Windows, better-sqlite3 is rebuilt for Electron on install (prebuilt binaries are used when available).
+Requirements: Node.js 22 or later. better-sqlite3 13 ships prebuilt Node-API binaries, so no compiler or Visual Studio is needed.
 
 ```bash
 npm install
@@ -121,23 +143,63 @@ On first launch BillWise asks for the shop name and creates the owner account.
 
 Other scripts:
 
-```bash
-npm run typecheck
-```
+| Command | What it does |
+| --- | --- |
+| `npm run typecheck` | Type-checks the main, preload, renderer and scripts code |
+| `npm run build` | Type-checks and builds the app into `out/` |
+| `npm run test:unit` | Fast tests of the backup format, lockout rule, log redaction, validation and money helpers |
+| `npm run e2e` | The full end-to-end test (see below) |
+| `npm test` | All of the above checks in turn |
+| `npm run icon` | Regenerates `build/icon.ico` and `build/icon.png` from `build/icon.svg` |
+
+To run BillWise against a separate data folder (for example to try something without touching your data), set `BILLWISE_DATA_DIR` to a folder path before starting it.
+
+## Example data and end-to-end test
+
+Load a realistic hardware-shop history (suppliers, bills, payments, cheques, two months of sales and expenses) into the app. Close BillWise first.
 
 ```bash
-npm run build
+npm run demo:seed
 ```
+
+If BillWise was already set up, add `-- --reset`. Your current database is renamed to `billwise.db.before-demo-<time>` in the same folder, not deleted.
+
+```bash
+npm run demo:seed -- --reset
+```
+
+Sign in as `owner` with PIN `123456`, or as staff `nimal` with PIN `5678`.
+
+Run the end-to-end test. It loads the same example data into a fresh database in `%TEMP%\billwise-e2e`, then checks every module, role, report and PDF export through the real main-process router. It also checks backups with attachments, restore (including a failed restore being rolled back), database updates, the stored PIN lockout across a restart, idle sign-out, the log file, and recovery after the screen crashes. It never touches your own data.
+
+```bash
+npm run e2e
+```
+
+The scripts are in `scripts/`. They run inside Electron because better-sqlite3 is built for Electron.
 
 ## Building the Windows installer
 
-Build on Windows (or let the GitHub Actions workflow do it) so better-sqlite3 is compiled for Windows:
+Build on Windows (or let the GitHub Actions workflow do it, by pushing a `v*` tag):
 
 ```bash
 npm run dist:win
 ```
 
-The installer is written to `dist/BillWise-Setup-<version>.exe`. Put a 256×256 `build/icon.ico` in place to use your own app icon; otherwise Electron's default icon is used.
+The installer is written to `dist/BillWise-Setup-<version>.exe`. It lets the customer choose the install folder and creates desktop and Start menu shortcuts. Uninstalling removes the program but keeps the data in `%APPDATA%\BillWise`. Installing a newer version over an older one keeps the data, and the database is updated (after a safety copy) on first start.
+
+The packaged app turns off developer tools, and its Electron fuses block running it as plain Node, Node options and inspector flags, and loading code from outside the signed `app.asar`.
+
+### Code signing
+
+An unsigned installer works, but Windows SmartScreen warns "Windows protected your PC" on first run. To sign it, get a code-signing certificate (OV or EV) from a certificate authority and set these before `npm run dist:win`:
+
+```powershell
+$env:CSC_LINK = "C:\path\to\certificate.pfx"
+$env:CSC_KEY_PASSWORD = "the certificate password"
+```
+
+In GitHub Actions, store them as repository secrets with the same names. electron-builder signs the app and installer with SHA-256 and a timestamp. EV certificates kept on a hardware token or in a cloud signing service need that vendor's signing tool instead.
 
 ## Project structure
 
@@ -145,20 +207,24 @@ The installer is written to `dist/BillWise-Setup-<version>.exe`. Put a 256×256 
 src/
   shared/          Types, constants, money/date helpers, Zod schemas, API contract (used by both sides)
   main/
-    index.ts       App lifecycle, single-instance lock, auto backup on close
-    window.ts      Sandboxed BrowserWindow setup
-    db/            SQLite connection, Drizzle schema, SQL migrations, query helpers
+    index.ts       App lifecycle, single-instance lock, crash handling, auto backup on close
+    window.ts      Sandboxed BrowserWindow setup, screen crash recovery
+    logger.ts      Rotating log file (2 MB × 6 files)
+    archive.ts     Zip reader and writer for backups
+    db/            SQLite connection, SQL migrations with a safety copy, query helpers
     ipc/           Router (auth, roles, validation) and route modules
     services/      Business logic: suppliers, bills, payments, cheques, sales, expenses,
                    tax, dashboard, reports, PDF, backup, settings, users, audit, files
-  preload/         contextBridge: invoke() and printReady()
+  preload/         contextBridge: invoke(), printReady() and reportError()
   renderer/src/
     api.ts         Typed client over the bridge
     pages/         Screens for each module
     components/    Layout, money/date inputs, tables, tags, file picker
     report/        Report views shared by the on-screen preview and the PDF print page
+scripts/           Example data, end-to-end and unit tests, icon generator
+build/             App icon (icon.svg is the source)
 ```
 
 ## Adding a database change
 
-Add a new SQL string to `MIGRATIONS` in `src/main/db/migrations.ts` (never edit one that has shipped), mirror the change in `src/main/db/schema.ts`, and update the types in `src/shared/types.ts`. The app applies pending migrations at start-up using `PRAGMA user_version`.
+Add a new SQL string to `MIGRATIONS` in `src/main/db/migrations.ts` (never edit one that has shipped) and update the types in `src/shared/types.ts`. At start-up the app copies the database, then applies all pending migrations in one transaction using `PRAGMA user_version`. If one fails, the database is left exactly as it was.

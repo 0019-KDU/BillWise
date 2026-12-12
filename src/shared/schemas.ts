@@ -1,12 +1,13 @@
 import { z } from 'zod'
 import {
   BILL_STATUSES,
+  DEFAULT_IDLE_MINUTES,
   CHEQUE_DIRECTIONS,
   CHEQUE_STATUSES,
   PAYMENT_METHODS,
   ROLES
 } from './constants'
-import { isIsoDate, ISO_MONTH_RE } from './dates'
+import { isIsoDate, ISO_MONTH_RE, todayIso } from './dates'
 
 /**
  * Validation rules shared by the forms (renderer) and the IPC handlers (main).
@@ -23,6 +24,11 @@ const optionalText = (max = 500) =>
     .transform((v) => (v ? v : null))
 
 export const isoDate = z.string().refine(isIsoDate, 'Enter a valid date (YYYY-MM-DD)')
+/** A date that is today or earlier, by this PC's clock, checked each time a form is saved. */
+export const pastOrToday = isoDate.refine(
+  (d) => d <= todayIso(),
+  'This date cannot be in the future'
+)
 export const isoMonth = z.string().regex(ISO_MONTH_RE, 'Enter a valid month (YYYY-MM)')
 export const id = z.number().int().positive()
 export const idInput = z.object({ id })
@@ -32,6 +38,10 @@ export const cents = z
   .min(0, 'Amount cannot be negative')
 export const positiveCents = cents.refine((v) => v > 0, 'Amount must be more than zero')
 export const pin = z.string().regex(/^\d{4,8}$/, 'PIN must be 4 to 8 digits')
+/** New owner PINs need 6 to 8 digits. Existing shorter owner PINs still sign in. */
+export const OWNER_PIN_RE = /^\d{6,8}$/
+export const OWNER_PIN_MESSAGE = 'An owner PIN must be 6 to 8 digits'
+export const ownerPin = z.string().regex(OWNER_PIN_RE, OWNER_PIN_MESSAGE)
 
 export const dateRange = z
   .object({ from: isoDate, to: isoDate })
@@ -46,15 +56,20 @@ export const loginInput = z.object({
 
 export const setupOwnerInput = z.object({
   username: trimmed(50).min(3, 'Username needs at least 3 characters'),
-  pin,
+  pin: ownerPin,
   shopName: trimmed(120).min(1, 'Enter the shop name')
 })
 
-export const userCreateInput = z.object({
-  username: trimmed(50).min(3, 'Username needs at least 3 characters'),
-  pin,
-  role: z.enum(ROLES)
-})
+export const userCreateInput = z
+  .object({
+    username: trimmed(50).min(3, 'Username needs at least 3 characters'),
+    pin,
+    role: z.enum(ROLES)
+  })
+  .superRefine((u, ctx) => {
+    if (u.role === 'owner' && !OWNER_PIN_RE.test(u.pin))
+      ctx.addIssue({ code: 'custom', message: OWNER_PIN_MESSAGE, path: ['pin'] })
+  })
 
 export const userUpdateInput = z.object({
   id,
@@ -76,8 +91,17 @@ export const settingsInput = z.object({
   decimals: z.number().int().min(0).max(2),
   reminderDays: z.number().int().min(1, 'At least 1 day').max(60, 'At most 60 days'),
   salesTaxInclusive: z.boolean(),
-  expensePaymentMethods: z.array(trimmed(40).min(1)).min(1, 'Keep at least one payment method'),
-  autoBackup: z.boolean()
+  expensePaymentMethods: z
+    .array(trimmed(40).min(1))
+    .min(1, 'Keep at least one payment method')
+    .max(20, 'At most 20 payment methods'),
+  autoBackup: z.boolean(),
+  idleMinutes: z
+    .number()
+    .int()
+    .min(0, 'Use 0 to never sign out')
+    .max(240, 'At most 240 minutes')
+    .default(DEFAULT_IDLE_MINUTES)
 })
 
 export const taxRateInput = z.object({
@@ -162,18 +186,24 @@ const billRules = (b: BillBase, ctx: z.RefinementCtx): void => {
 
 export const billInput = billBase.extend({ id: id.optional() }).superRefine(billRules)
 
-export const billListInput = z
-  .object({
-    supplierId: id.optional(),
-    status: z.enum(BILL_STATUSES).optional(),
-    month: isoMonth.optional(),
-    dueFrom: isoDate.optional(),
-    dueTo: isoDate.optional(),
-    search: z.string().trim().max(60).optional(),
-    includeVoid: z.boolean().optional(),
-    unpaidOnly: z.boolean().optional()
-  })
-  .optional()
+const billFilters = z.object({
+  supplierId: id.optional(),
+  status: z.enum(BILL_STATUSES).optional(),
+  month: isoMonth.optional(),
+  dueFrom: isoDate.optional(),
+  dueTo: isoDate.optional(),
+  search: z.string().trim().max(60).optional(),
+  includeVoid: z.boolean().optional(),
+  unpaidOnly: z.boolean().optional()
+})
+
+export const billListInput = billFilters.optional()
+
+/** One page of bills for the Bills screen, filtered and counted in the database. */
+export const billPageInput = billFilters.extend({
+  page: z.number().int().min(1).max(100_000),
+  pageSize: z.number().int().min(10).max(100)
+})
 
 export const billVoidInput = z.object({ id, reason: trimmed(300).min(1, 'Give a reason') })
 
@@ -182,7 +212,7 @@ export const billVoidInput = z.object({ id, reason: trimmed(300).min(1, 'Give a 
 export const paymentInput = z
   .object({
     billId: id,
-    paymentDate: isoDate,
+    paymentDate: pastOrToday,
     amount: positiveCents,
     method: z.enum(PAYMENT_METHODS),
     referenceNo: optionalText(60),
@@ -244,7 +274,7 @@ export const chequeStatusInput = z
   .object({
     id,
     status: z.enum(CHEQUE_STATUSES),
-    date: isoDate,
+    date: pastOrToday,
     reason: optionalText(300)
   })
   .superRefine((c, ctx) => {
@@ -278,7 +308,7 @@ export const monthInput = z.object({ month: isoMonth })
 
 export const expenseInput = z.object({
   id: id.optional(),
-  expenseDate: isoDate,
+  expenseDate: pastOrToday,
   categoryId: id,
   amount: positiveCents,
   method: trimmed(40).min(1, 'Pick a payment method'),
@@ -324,6 +354,7 @@ export type SupplierInput = z.input<typeof supplierInput>
 export type SupplierListInput = z.input<typeof supplierListInput>
 export type BillInput = z.input<typeof billInput>
 export type BillListInput = z.input<typeof billListInput>
+export type BillPageInput = z.input<typeof billPageInput>
 export type PaymentInput = z.input<typeof paymentInput>
 export type PaymentListInput = z.input<typeof paymentListInput>
 export type ChequeInput = z.input<typeof chequeInput>
@@ -340,6 +371,7 @@ export type AuditListInput = z.input<typeof auditListInput>
 export type SupplierData = z.output<typeof supplierInput>
 export type BillData = z.output<typeof billInput>
 export type BillListData = z.output<typeof billListInput>
+export type BillPageData = z.output<typeof billPageInput>
 export type PaymentData = z.output<typeof paymentInput>
 export type ChequeData = z.output<typeof chequeInput>
 export type ChequeStatusData = z.output<typeof chequeStatusInput>

@@ -8,6 +8,7 @@ import { useAuth } from '../../context/AuthContext'
 import { PAYMENT_METHOD_LABELS } from '@shared/constants'
 import { formatDate } from '@shared/dates'
 import type { Payment } from '@shared/types'
+import { t } from '../../i18n'
 
 interface Props {
   payments: Payment[] | undefined
@@ -32,13 +33,13 @@ export function PaymentTable({ payments, loading, hideBill, onChanged }: Props):
         pagination={{ pageSize: 25, hideOnSinglePage: true }}
         rowClassName={(p) => (p.isReversed ? 'row-void' : '')}
         columns={[
-          { title: 'Date', dataIndex: 'paymentDate', render: (v) => formatDate(v) },
+          { title: t('Date'), dataIndex: 'paymentDate', render: (v) => formatDate(v) },
           ...(hideBill
             ? []
             : [
-                { title: 'Supplier', dataIndex: 'supplierName' },
+                { title: t('Supplier'), dataIndex: 'supplierName' },
                 {
-                  title: 'Invoice',
+                  title: t('Invoice'),
                   dataIndex: 'invoiceNo',
                   render: (v: string, p: Payment) => (
                     <Typography.Link onClick={() => navigate(`/bills/${p.billId}`)}>
@@ -48,17 +49,17 @@ export function PaymentTable({ payments, loading, hideBill, onChanged }: Props):
                 }
               ]),
           {
-            title: 'Method',
+            title: t('Method'),
             dataIndex: 'method',
-            render: (m: Payment['method']) => PAYMENT_METHOD_LABELS[m]
+            render: (m: Payment['method']) => t(PAYMENT_METHOD_LABELS[m])
           },
           {
-            title: 'Cheque / ref',
+            title: t('Cheque / ref'),
             key: 'ref',
             render: (_, p) => (p.chequeNo ? `${p.chequeNo} (${p.chequeBank})` : p.referenceNo)
           },
           {
-            title: 'Amount',
+            title: t('Amount'),
             dataIndex: 'amount',
             align: 'right',
             render: (v) => <Money value={v} strong />
@@ -69,11 +70,11 @@ export function PaymentTable({ payments, loading, hideBill, onChanged }: Props):
             render: (_, p) =>
               p.isReversed ? (
                 <Tooltip title={p.reverseReason}>
-                  <Tag color="red">Reversed</Tag>
+                  <Tag color="red">{t('Reversed')}</Tag>
                 </Tooltip>
               ) : isOwner ? (
                 <Button size="small" danger onClick={() => setReversing(p)}>
-                  Reverse
+                  {t('Reverse')}
                 </Button>
               ) : null
           }
@@ -81,14 +82,16 @@ export function PaymentTable({ payments, loading, hideBill, onChanged }: Props):
       />
       <ReasonModal
         open={Boolean(reversing)}
-        title="Reverse payment"
-        okText="Reverse payment"
-        description="The payment stays in history, marked reversed, and the bill's balance goes back up. A pending cheque linked to it is cancelled."
+        title={t('Reverse payment')}
+        okText={t('Reverse payment')}
+        description={t(
+          "The payment stays in history, marked reversed, and the bill's balance goes back up. A pending cheque linked to it is cancelled."
+        )}
         onCancel={() => setReversing(null)}
         onConfirm={async (reason) => {
           try {
             await api.payments.reverse({ id: reversing!.id, reason })
-            message.success('Payment reversed.')
+            message.success(t('Payment reversed.'))
             setReversing(null)
             onChanged?.()
           } catch (err) {

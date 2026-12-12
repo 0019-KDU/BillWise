@@ -1,3 +1,4 @@
+import dayjs from 'dayjs'
 import { App, Col, Form, Input, Modal, Row, Select } from 'antd'
 import { useEffect, useState } from 'react'
 import { api } from '../../api'
@@ -9,6 +10,7 @@ import { useQuery } from '../../hooks/useQuery'
 import { todayIso } from '@shared/dates'
 import { expenseInput } from '@shared/schemas'
 import type { Expense } from '@shared/types'
+import { t } from '../../i18n'
 
 interface Props {
   open: boolean
@@ -59,7 +61,7 @@ export function ExpenseFormModal({ open, expense, date, onClose, onSaved }: Prop
     setBusy(true)
     try {
       const saved = await api.expenses.save(payload)
-      message.success(expense ? 'Expense updated.' : 'Expense added.')
+      message.success(expense ? t('Expense updated.') : t('Expense added.'))
       onSaved(saved)
     } catch (err) {
       showFormError(form, err, message)
@@ -76,11 +78,11 @@ export function ExpenseFormModal({ open, expense, date, onClose, onSaved }: Prop
 
   return (
     <Modal
-      title={expense ? 'Edit expense' : 'Add expense'}
+      title={expense ? t('Edit expense') : t('Add expense')}
       open={open}
       onOk={submit}
       onCancel={onClose}
-      okText="Save expense"
+      okText={t('Save expense')}
       okButtonProps={{ loading: busy }}
       width={600}
       destroyOnHidden
@@ -88,15 +90,15 @@ export function ExpenseFormModal({ open, expense, date, onClose, onSaved }: Prop
       <Form form={form} layout="vertical">
         <Row gutter={16}>
           <Col span={12}>
-            <Form.Item name="expenseDate" label="Date" rules={[{ required: true }]}>
-              <DateInput />
+            <Form.Item name="expenseDate" label={t('Date')} rules={[{ required: true }]}>
+              <DateInput disabledDate={(d) => d.isAfter(dayjs(), 'day')} />
             </Form.Item>
           </Col>
           <Col span={12}>
             <Form.Item
               name="categoryId"
-              label="Category"
-              rules={[{ required: true, message: 'Choose a category' }]}
+              label={t('Category')}
+              rules={[{ required: true, message: t('Choose a category') }]}
             >
               <Select
                 showSearch
@@ -108,23 +110,23 @@ export function ExpenseFormModal({ open, expense, date, onClose, onSaved }: Prop
           <Col span={12}>
             <Form.Item
               name="amount"
-              label="Amount"
-              rules={[{ required: true, message: 'Enter the amount' }]}
+              label={t('Amount')}
+              rules={[{ required: true, message: t('Enter the amount') }]}
             >
               <MoneyInput autoFocus />
             </Form.Item>
           </Col>
           <Col span={12}>
-            <Form.Item name="method" label="Paid by" rules={[{ required: true }]}>
+            <Form.Item name="method" label={t('Paid by')} rules={[{ required: true }]}>
               <Select options={methods.map((m) => ({ value: m, label: m }))} />
             </Form.Item>
           </Col>
         </Row>
-        <Form.Item name="description" label="Description">
-          <Input.TextArea rows={2} placeholder="e.g. CEB bill for November" />
+        <Form.Item name="description" label={t('Description')}>
+          <Input.TextArea rows={2} placeholder={t('e.g. CEB bill for November')} />
         </Form.Item>
-        <Form.Item name="file" label="Receipt (optional)">
-          <FilePicker existing={expense?.receiptPath} label="Attach receipt" />
+        <Form.Item name="file" label={t('Receipt (optional)')}>
+          <FilePicker existing={expense?.receiptPath} label={t('Attach receipt')} />
         </Form.Item>
       </Form>
     </Modal>

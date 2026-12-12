@@ -10,6 +10,7 @@ import { useQuery } from '../../hooks/useQuery'
 import { ExpenseFormModal } from './ExpenseFormModal'
 import { currentMonth, formatDate, monthRange } from '@shared/dates'
 import type { Expense } from '@shared/types'
+import { t } from '../../i18n'
 
 export function ExpensesPage(): JSX.Element {
   const { isOwner } = useAuth()
@@ -31,7 +32,7 @@ export function ExpensesPage(): JSX.Element {
   const remove = async (e: Expense): Promise<void> => {
     try {
       await api.expenses.delete({ id: e.id })
-      message.success('Expense deleted.')
+      message.success(t('Expense deleted.'))
       reload()
     } catch (err) {
       message.error(errorMessage(err))
@@ -41,15 +42,15 @@ export function ExpensesPage(): JSX.Element {
   return (
     <>
       <PageHeader
-        title="Expenses"
+        title={t('Expenses')}
         subtitle={
           <>
-            Total for this period: <Money value={grand} strong />
+            {t('Total for this period:')} <Money value={grand} strong />
           </>
         }
         extra={
           <Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing(null)}>
-            Add expense
+            {t('Add expense')}
           </Button>
         }
       />
@@ -69,7 +70,7 @@ export function ExpensesPage(): JSX.Element {
               />
               <Select
                 allowClear
-                placeholder="All categories"
+                placeholder={t('All categories')}
                 style={{ width: 200 }}
                 value={categoryId}
                 onChange={setCategoryId}
@@ -82,12 +83,12 @@ export function ExpensesPage(): JSX.Element {
               dataSource={list.data}
               pagination={{ pageSize: 25, hideOnSinglePage: true }}
               columns={[
-                { title: 'Date', dataIndex: 'expenseDate', render: (v) => formatDate(v) },
-                { title: 'Category', dataIndex: 'categoryName' },
-                { title: 'Description', dataIndex: 'description', ellipsis: true },
-                { title: 'Paid by', dataIndex: 'method' },
+                { title: t('Date'), dataIndex: 'expenseDate', render: (v) => formatDate(v) },
+                { title: t('Category'), dataIndex: 'categoryName' },
+                { title: t('Description'), dataIndex: 'description', ellipsis: true },
+                { title: t('Paid by'), dataIndex: 'method' },
                 {
-                  title: 'Amount',
+                  title: t('Amount'),
                   dataIndex: 'amount',
                   align: 'right',
                   render: (v) => <Money value={v} strong />
@@ -103,7 +104,7 @@ export function ExpensesPage(): JSX.Element {
                           size="small"
                           type="text"
                           icon={<PaperClipOutlined />}
-                          title="Open receipt"
+                          title={t('Open receipt')}
                           onClick={() =>
                             api.expenses
                               .openReceipt({ id: e.id })
@@ -115,13 +116,13 @@ export function ExpensesPage(): JSX.Element {
                         size="small"
                         type="text"
                         icon={<EditOutlined />}
-                        title="Edit"
+                        title={t('Edit')}
                         onClick={() => setEditing(e)}
                       />
                       {isOwner && (
                         <Popconfirm
-                          title="Delete this expense?"
-                          description="It is kept in the audit log."
+                          title={t('Delete this expense?')}
+                          description={t('It is kept in the audit log.')}
                           onConfirm={() => remove(e)}
                         >
                           <Button
@@ -129,7 +130,7 @@ export function ExpensesPage(): JSX.Element {
                             type="text"
                             danger
                             icon={<DeleteOutlined />}
-                            title="Delete"
+                            title={t('Delete')}
                           />
                         </Popconfirm>
                       )}
@@ -141,7 +142,7 @@ export function ExpensesPage(): JSX.Element {
           </Card>
         </Col>
         <Col span={7}>
-          <Card title="By category">
+          <Card title={t('By category')}>
             <Table
               rowKey="categoryId"
               size="small"
@@ -149,9 +150,9 @@ export function ExpensesPage(): JSX.Element {
               dataSource={totals.data}
               pagination={false}
               columns={[
-                { title: 'Category', dataIndex: 'categoryName' },
+                { title: t('Category'), dataIndex: 'categoryName' },
                 {
-                  title: 'Total',
+                  title: t('Total'),
                   dataIndex: 'total',
                   align: 'right',
                   render: (v) => <Money value={v} noCurrency />
@@ -160,7 +161,7 @@ export function ExpensesPage(): JSX.Element {
               summary={() => (
                 <Table.Summary.Row>
                   <Table.Summary.Cell index={0}>
-                    <strong>Total</strong>
+                    <strong>{t('Total')}</strong>
                   </Table.Summary.Cell>
                   <Table.Summary.Cell index={1} align="right">
                     <Money value={grand} strong noCurrency />

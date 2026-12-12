@@ -1,5 +1,6 @@
 import type { BillWiseApi } from '@shared/api'
 import type { ErrorCode, IpcError } from '@shared/ipc'
+import { t, tMessage } from './i18n'
 
 /** An error returned by the main process, safe to show to the user. */
 export class ApiError extends Error {
@@ -54,8 +55,8 @@ export const api = new Proxy({} as BillWiseApi, {
   }
 })
 
+/** The error text to show, in the screen language. */
 export function errorMessage(err: unknown): string {
-  if (err instanceof ApiError) return err.message
-  if (err instanceof Error) return err.message
-  return 'Something went wrong.'
+  if (err instanceof Error) return tMessage(err.message)
+  return t('Something went wrong.')
 }

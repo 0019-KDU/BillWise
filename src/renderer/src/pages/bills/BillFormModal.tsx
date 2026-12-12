@@ -6,9 +6,11 @@ import { checkWith, showFormError } from '../../components/forms'
 import { DateInput, MoneyInput } from '../../components/inputs'
 import { Money } from '../../components/Money'
 import { SupplierSelect } from '../../components/SupplierSelect'
+import { useSettings } from '../../context/SettingsContext'
 import { addDays, todayIso } from '@shared/dates'
 import { billInput } from '@shared/schemas'
 import type { Bill, Supplier } from '@shared/types'
+import { t } from '../../i18n'
 
 interface Props {
   open: boolean
@@ -32,6 +34,7 @@ interface Values {
 
 export function BillFormModal({ open, bill, supplierId, onClose, onSaved }: Props): JSX.Element {
   const [form] = Form.useForm<Values>()
+  const { money } = useSettings()
   const { message } = App.useApp()
   const [busy, setBusy] = useState(false)
   const [creditDays, setCreditDays] = useState<number | null>(null)
@@ -74,11 +77,11 @@ export function BillFormModal({ open, bill, supplierId, onClose, onSaved }: Prop
     if (!date) return
     const rate = await api.settings.rateOn({ date })
     if (!rate) {
-      message.warning('No tax rate is set for this date. Add one in Settings.')
+      message.warning(t('No tax rate is set for this date. Add one in Settings.'))
       return
     }
     form.setFieldValue('taxAmount', Math.round(((subtotal ?? 0) * rate.ratePercent) / 100))
-    message.info(`${rate.name} ${rate.ratePercent}% applied.`)
+    message.info(t('{name} {rate}% applied.', { name: rate.name, rate: rate.ratePercent }))
   }
 
   const submit = async (): Promise<void> => {
@@ -101,7 +104,7 @@ export function BillFormModal({ open, bill, supplierId, onClose, onSaved }: Prop
     setBusy(true)
     try {
       const saved = await api.bills.save(payload)
-      message.success(bill ? 'Bill updated.' : 'Bill added.')
+      message.success(bill ? t('Bill updated.') : t('Bill added.'))
       onSaved(saved)
     } catch (err) {
       showFormError(form, err, message)
@@ -112,11 +115,11 @@ export function BillFormModal({ open, bill, supplierId, onClose, onSaved }: Prop
 
   return (
     <Modal
-      title={bill ? `Edit bill ${bill.invoiceNo}` : 'Add bill'}
+      title={bill ? t('Edit bill {invoiceNo}', { invoiceNo: bill.invoiceNo }) : t('Add bill')}
       open={open}
       onOk={submit}
       onCancel={onClose}
-      okText="Save bill"
+      okText={t('Save bill')}
       okButtonProps={{ loading: busy }}
       width={720}
       destroyOnHidden
@@ -126,8 +129,8 @@ export function BillFormModal({ open, bill, supplierId, onClose, onSaved }: Prop
           <Col span={14}>
             <Form.Item
               name="supplierId"
-              label="Supplier"
-              rules={[{ required: true, message: 'Choose a supplier' }]}
+              label={t('Supplier')}
+              rules={[{ required: true, message: t('Choose a supplier') }]}
             >
               <SupplierSelect
                 onChange={(_id, s?: Supplier) => {
@@ -140,30 +143,30 @@ export function BillFormModal({ open, bill, supplierId, onClose, onSaved }: Prop
           <Col span={10}>
             <Form.Item
               name="invoiceNo"
-              label="Invoice number"
-              rules={[{ required: true, message: 'Enter the invoice number' }]}
+              label={t('Invoice number')}
+              rules={[{ required: true, message: t('Enter the invoice number') }]}
             >
               <Input />
             </Form.Item>
           </Col>
           <Col span={8}>
-            <Form.Item name="invoiceDate" label="Invoice date" rules={[{ required: true }]}>
+            <Form.Item name="invoiceDate" label={t('Invoice date')} rules={[{ required: true }]}>
               <DateInput onChange={(d) => d && suggestDue(d, creditDays)} />
             </Form.Item>
           </Col>
           <Col span={8}>
-            <Form.Item name="receivedDate" label="Date received" rules={[{ required: true }]}>
+            <Form.Item name="receivedDate" label={t('Date received')} rules={[{ required: true }]}>
               <DateInput />
             </Form.Item>
           </Col>
           <Col span={8}>
             <Form.Item
               name="dueDate"
-              label="Due date"
+              label={t('Due date')}
               rules={[{ required: true }]}
               extra={
                 creditDays !== null && !dueTouched
-                  ? `Invoice date + ${creditDays} credit days`
+                  ? t('Invoice date + {days} credit days', { days: creditDays })
                   : undefined
               }
             >
@@ -173,8 +176,8 @@ export function BillFormModal({ open, bill, supplierId, onClose, onSaved }: Prop
           <Col span={8}>
             <Form.Item
               name="subtotal"
-              label="Amount before tax"
-              rules={[{ required: true, message: 'Enter the amount' }]}
+              label={t('Amount before tax')}
+              rules={[{ required: true, message: t('Enter the amount') }]}
             >
               <MoneyInput />
             </Form.Item>
@@ -184,9 +187,9 @@ export function BillFormModal({ open, bill, supplierId, onClose, onSaved }: Prop
               name="taxAmount"
               label={
                 <Space>
-                  Tax amount
+                  {t('Tax amount')}
                   <Button size="small" type="link" style={{ padding: 0 }} onClick={calcTax}>
-                    calculate
+                    {t('calculate')}
                   </Button>
                 </Space>
               }
@@ -195,22 +198,24 @@ export function BillFormModal({ open, bill, supplierId, onClose, onSaved }: Prop
             </Form.Item>
           </Col>
           <Col span={8}>
-            <Form.Item label="Total">
+            <Form.Item label={t('Total')}>
               <div style={{ paddingTop: 5 }}>
                 <Money value={(subtotal ?? 0) + (taxAmount ?? 0)} strong />
               </div>
             </Form.Item>
           </Col>
         </Row>
-        <Form.Item name="notes" label="Notes">
+        <Form.Item name="notes" label={t('Notes')}>
           <Input.TextArea rows={2} />
         </Form.Item>
-        <Form.Item name="file" label="Scan of the bill (optional)">
+        <Form.Item name="file" label={t('Scan of the bill (optional)')}>
           <FilePicker existing={bill?.attachmentPath} />
         </Form.Item>
         {bill && bill.paidAmount > 0 && (
           <Typography.Text type="secondary">
-            Already paid: <Money value={bill.paidAmount} />. The total cannot go below this.
+            {t('Already paid: {amount}. The total cannot go below this.', {
+              amount: money(bill.paidAmount)
+            })}
           </Typography.Text>
         )}
       </Form>

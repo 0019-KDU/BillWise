@@ -68,6 +68,5 @@ export function toIpcError(err: unknown): IpcError {
       message: 'The values break a data rule. Check the dates and amounts.'
     }
   }
-  console.error('[billwise] unexpected error', err)
   return { code: 'INTERNAL', message: 'Something went wrong. Please try again.' }
 }
