@@ -8,6 +8,8 @@ files:
   - '!**/.vscode/*'
   - '!src/*'
   - '!docs/*'
+  - '!.circleci/*'
+  - '!release-files/*'
   # Earlier build output, never part of the app.
   - '!dist/**'
   - '!scripts/*'
@@ -77,8 +79,8 @@ nsis:
   # on first start (with an automatic safety copy).
   deleteAppDataOnUninstall: false
 # Auto-update feed: GitHub Releases of this (public) repo. The app reads the public
-# release files and ships no token. CI publishes with the workflow's own GITHUB_TOKEN
-# (see .github/workflows/build.yml and docs/release-process.md).
+# release files and ships no token. CircleCI publishes with the GH_TOKEN project
+# environment variable (see .circleci/config.yml and docs/release-process.md).
 # Releases start as drafts: shops only receive an update after it is published by hand.
 publish:
   provider: github

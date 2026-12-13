@@ -1,0 +1,112 @@
+# BillWise CI/CD on CircleCI (free plan, Windows machines).
+#
+# Every push: type check, unit tests and the end-to-end test.
+# A version tag (v1.0.1, ...) also builds the Windows installer and uploads it as a
+# DRAFT release to this repo's GitHub Releases. Shops only receive the update after
+# the draft is checked and published by hand. See docs/release-process.md.
+#
+# Project environment variables (CircleCI > Project Settings > Environment Variables):
+#   GH_TOKEN          required for releases: GitHub token with Contents read/write on
+#                     dilrukshax/BillWise
+#   CSC_LINK          optional: code-signing certificate (.pfx as base64)
+#   CSC_KEY_PASSWORD  optional: its password
+
+version: 2.1
+
+executors:
+  windows:
+    machine:
+      image: windows-server-2022-gui:current
+      shell: bash.exe
+    resource_class: windows.medium
+
+commands:
+  setup:
+    description: Check out, select Node 22 and install dependencies
+    steps:
+      - checkout
+      - run:
+          name: Use Node 22
+          command: |
+            nvm install 22.20.0
+            nvm use 22.20.0
+            node --version
+            npm --version
+      - restore_cache:
+          keys:
+            - npm-v1-{{ checksum "package-lock.json" }}
+            - npm-v1-
+      - run:
+          name: Install dependencies
+          command: npm ci --cache ~/.npm-cache --prefer-offline --no-audit --no-fund
+      - save_cache:
+          key: npm-v1-{{ checksum "package-lock.json" }}
+          paths:
+            - ~/.npm-cache
+            - ~/AppData/Local/electron/Cache
+            - ~/AppData/Local/electron-builder/Cache
+
+jobs:
+  check:
+    executor: windows
+    steps:
+      - setup
+      - run:
+          name: Type check
+          command: npm run typecheck
+      - run:
+          name: Unit tests
+          command: npm run test:unit
+      - run:
+          name: End-to-end test
+          # Builds the app, then runs every check against a scratch database.
+          command: npm run e2e
+
+  release:
+    executor: windows
+    steps:
+      - setup
+      - run:
+          name: Tag must match the version in package.json
+          command: |
+            version=$(node -p "require('./package.json').version")
+            if [ "$CIRCLE_TAG" != "v$version" ]; then
+              echo "Tag $CIRCLE_TAG does not match package.json version $version"
+              exit 1
+            fi
+      - run:
+          name: GitHub token is set
+          command: |
+            if [ -z "$GH_TOKEN" ]; then
+              echo "Add the GH_TOKEN environment variable in CircleCI project settings (see docs/release-process.md)"
+              exit 1
+            fi
+      - run:
+          name: Build, sign (when a certificate is set) and upload a draft release
+          # Without CSC_LINK the installer is unsigned and Windows shows
+          # "Windows protected your PC" on first install.
+          command: npm run release:win
+      - run:
+          name: Collect the installer files
+          command: |
+            mkdir -p release-files
+            cp dist/*.exe dist/*.blockmap dist/latest.yml release-files/
+      - store_artifacts:
+          path: release-files
+          destination: installer
+
+workflows:
+  build:
+    jobs:
+      - check:
+          filters:
+            tags:
+              only: /^v.*/
+      - release:
+          requires:
+            - check
+          filters:
+            tags:
+              only: /^v.*/
+            branches:
+              ignore: /.*/

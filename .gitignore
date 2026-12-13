@@ -13,3 +13,4 @@ dist
 !.vscode/extensions.json
 .idea
 *.tsbuildinfo
+release-files

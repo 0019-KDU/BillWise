@@ -192,7 +192,7 @@ The packaged app turns off developer tools, and its Electron fuses block running
 
 ### Releases and automatic updates
 
-Installers are published to this repo's GitHub **Releases**, and the app updates itself from there: it downloads a new version in the background, asks **Restart now / Later**, and otherwise installs it when BillWise closes, after the closing backup. To release, run `npm version patch`, push the commit and the tag; CI tests, builds and uploads a **draft** release, which you test and then publish. Setup and the full steps are in [docs/release-process.md](docs/release-process.md).
+Installers are published to this repo's GitHub **Releases**, and the app updates itself from there: it downloads a new version in the background, asks **Restart now / Later**, and otherwise installs it when BillWise closes, after the closing backup. To release, run `npm version patch`, push the commit and the tag; CircleCI tests, builds and uploads a **draft** release, which you test and then publish. Setup and the full steps are in [docs/release-process.md](docs/release-process.md).
 
 ### Code signing
 
@@ -203,7 +203,7 @@ $env:CSC_LINK = "C:\path\to\certificate.pfx"
 $env:CSC_KEY_PASSWORD = "the certificate password"
 ```
 
-In GitHub Actions, store them as repository secrets with the same names. electron-builder signs the app and installer with SHA-256 and a timestamp. EV certificates kept on a hardware token or in a cloud signing service need that vendor's signing tool instead.
+In CircleCI, store them as project environment variables with the same names. electron-builder signs the app and installer with SHA-256 and a timestamp. EV certificates kept on a hardware token or in a cloud signing service need that vendor's signing tool instead.
 
 ## Project structure
 
