@@ -19,10 +19,12 @@ import type {
   FilesApi,
   SettingsApi,
   SystemApi,
+  UpdatesApi,
   UsersApi
 } from '../../../shared/api'
 import { LANGUAGES } from '../../../shared/i18n'
 import { setMainLanguage } from '../../language'
+import { checkForUpdates, installUpdateNow, updateStatus } from '../../updater'
 
 export const authRoutes: RouteMap<AuthApi> = {
   status: action('public', () => users.authStatus()),
@@ -105,4 +107,12 @@ export const systemRoutes: RouteMap<SystemApi> = {
     log.info('Logs folder opened by the owner')
     await shell.openPath(logsFolder())
   })
+}
+
+export const updatesRoutes: RouteMap<UpdatesApi> = {
+  // Public: the status only says whether a new version is ready, and restarting to
+  // install it runs the normal close (with its backup), so the sign-in screen may use them.
+  status: action('public', () => updateStatus()),
+  check: action('owner', () => checkForUpdates()),
+  installNow: action('public', () => installUpdateNow())
 }

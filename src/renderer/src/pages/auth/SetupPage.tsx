@@ -4,6 +4,7 @@ import { api } from '../../api'
 import { checkWith, showFormError } from '../../components/forms'
 import { useAuth } from '../../context/AuthContext'
 import { setupOwnerInput } from '@shared/schemas'
+import { MadeBy } from '../../components/MadeBy'
 import { LanguageSwitch, t } from '../../i18n'
 
 /** First launch: name the shop and create the owner account. */
@@ -83,6 +84,9 @@ export function SetupPage(): JSX.Element {
           </Button>
         </Form>
       </Card>
+      <div className="auth-made-by">
+        <MadeBy />
+      </div>
     </div>
   )
 }

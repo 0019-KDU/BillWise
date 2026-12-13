@@ -144,6 +144,7 @@ export function EndOfDayPage(): JSX.Element {
             value={dayjs(date)}
             disabledDate={(d) => d.isAfter(dayjs(), 'day')}
             onChange={(d) => d && setParams({ date: d.format('YYYY-MM-DD') })}
+            style={{ minWidth: 240 }}
           />
         }
       />

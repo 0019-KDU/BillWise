@@ -5,6 +5,7 @@ import type { Cents } from '@shared/money'
 import type { AppSettings } from '@shared/types'
 import './report.css'
 import { locale, t } from '../i18n'
+import { COMPANY } from '../components/MadeBy'
 
 export interface ShopInfo {
   shopName: string
@@ -61,7 +62,8 @@ export function ReportHeader({
             hourCycle: 'h23',
             hour: '2-digit',
             minute: '2-digit'
-          })}
+          })}{' '}
+          · {t('BillWise by {company}', { company: COMPANY })}
         </div>
       </div>
     </div>

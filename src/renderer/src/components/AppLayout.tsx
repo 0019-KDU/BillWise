@@ -24,6 +24,7 @@ import { useAuth } from '../context/AuthContext'
 import { useSettings } from '../context/SettingsContext'
 import { ChangePinModal } from '../pages/auth/ChangePinModal'
 import { ErrorBoundary } from './ErrorBoundary'
+import { UpdateNotifier } from './UpdateNotifier'
 import { LanguageSwitch, t } from '../i18n'
 
 type Item = Required<MenuProps>['items'][number] & { ownerOnly?: boolean }
@@ -100,6 +101,7 @@ export function AppLayout({ children }: { children: ReactNode }): JSX.Element {
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
+      <UpdateNotifier />
       <Layout.Sider
         width={220}
         collapsedWidth={64}

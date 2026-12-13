@@ -8,6 +8,8 @@ files:
   - '!**/.vscode/*'
   - '!src/*'
   - '!docs/*'
+  # Earlier build output, never part of the app.
+  - '!dist/**'
   - '!scripts/*'
   - '!out/scripts/*'
   - '!build/*'
@@ -25,7 +27,8 @@ files:
 asarUnpack:
   - '**/node_modules/better-sqlite3/**'
 npmRebuild: false
-# The app is English only; other Chromium language packs add about 40 MB.
+# BillWise translates its own screens (English and Sinhala); Chromium's other
+# language packs are not used and add about 40 MB.
 electronLanguages:
   - en-US
 
@@ -73,4 +76,12 @@ nsis:
   # Installing a new version over an old one keeps the data and updates the database
   # on first start (with an automatic safety copy).
   deleteAppDataOnUninstall: false
-publish: null
+# Auto-update feed: GitHub Releases of this (public) repo. The app reads the public
+# release files and ships no token. CI publishes with the workflow's own GITHUB_TOKEN
+# (see .github/workflows/build.yml and docs/release-process.md).
+# Releases start as drafts: shops only receive an update after it is published by hand.
+publish:
+  provider: github
+  owner: dilrukshax
+  repo: BillWise
+  releaseType: draft

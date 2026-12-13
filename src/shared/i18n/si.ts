@@ -689,5 +689,23 @@ export const SI: Record<string, string> = {
     'ඔබට රැඳී සිටිය හැක, නැතහොත් තිරය නැවත පූරණය කළ හැක. ඔබ සුරැකි සියල්ල ආරක්ෂිතයි.',
   'You do not have permission to do this.': 'මෙය කිරීමට ඔබට අවසර නැත.',
   'Your current PIN is wrong.': 'ඔබේ වත්මන් PIN අංකය වැරදියි.',
-  'Your PIN has been changed.': 'ඔබේ PIN අංකය වෙනස් කර ඇත.'
+  'Your PIN has been changed.': 'ඔබේ PIN අංකය වෙනස් කර ඇත.',
+  'BillWise is up to date.': 'BillWise යාවත්කාලීනයි.',
+  'BillWise {version} has been downloaded. Restart now to install it, or it will be installed the next time BillWise is closed.':
+    'BillWise {version} බාගත කර ඇත. එය ස්ථාපනය කිරීමට දැන් නැවත ආරම්භ කරන්න, නැතහොත් ඊළඟ වතාවේ BillWise වසන විට එය ස්ථාපනය වේ.',
+  'Check for updates': 'යාවත්කාලීන සොයන්න',
+  'Checking for updates…': 'යාවත්කාලීන සොයමින්…',
+  'Could not check for updates. Check the internet connection and try again.':
+    'යාවත්කාලීන සෙවීමට නොහැකි විය. අන්තර්ජාල සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
+  'Downloading version {version} ({percent}%)…': 'අනුවාදය {version} බාගත වෙමින් ({percent}%)…',
+  Later: 'පසුව',
+  'Restart now': 'දැන් නැවත ආරම්භ කරන්න',
+  'Update ready': 'යාවත්කාලීනය සූදානම්',
+  Updates: 'යාවත්කාලීන',
+  'Updates are checked automatically when the computer is online.':
+    'පරිගණකය අන්තර්ජාලයට සම්බන්ධ වූ විට යාවත්කාලීන ස්වයංක්‍රීයව පරීක්ෂා කෙරේ.',
+  'Updates are turned off in this copy.': 'මෙම පිටපතේ යාවත්කාලීන අක්‍රිය කර ඇත.',
+  'Version {version} is ready to install.': 'අනුවාදය {version} ස්ථාපනය කිරීමට සූදානම්.',
+  'Built by {company}': '{company} විසින් නිපදවන ලදී',
+  'BillWise by {company}': 'BillWise · {company} විසින් නිපදවන ලදී'
 }

@@ -6,6 +6,7 @@ import {
   filesRoutes,
   settingsRoutes,
   systemRoutes,
+  updatesRoutes,
   usersRoutes
 } from './core'
 import {
@@ -28,6 +29,7 @@ export function registerAllRoutes(): void {
   registerModule('audit', auditRoutes)
   registerModule('files', filesRoutes)
   registerModule('system', systemRoutes)
+  registerModule('updates', updatesRoutes)
   registerModule('suppliers', suppliersRoutes)
   registerModule('bills', billsRoutes)
   registerModule('payments', paymentsRoutes)
