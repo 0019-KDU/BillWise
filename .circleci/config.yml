@@ -82,6 +82,22 @@ jobs:
               exit 1
             fi
       - run:
+          name: Create the draft release (one release for all files)
+          # electron-builder uploads files in parallel; if no release exists yet, each
+          # upload can create its own draft. Creating it first avoids duplicate drafts.
+          command: |
+            version=$(node -p "require('./package.json').version")
+            api="https://api.github.com/repos/0019-KDU/BillWise/releases"
+            existing=$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api?per_page=100" \
+              | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const r=JSON.parse(d).find(x=>x.tag_name===process.argv[1]);console.log(r?r.id:'')})" "$CIRCLE_TAG")
+            if [ -n "$existing" ]; then
+              echo "Release for $CIRCLE_TAG already exists (id $existing); uploading into it"
+            else
+              body=$(node -e "console.log(JSON.stringify({tag_name:process.argv[1],name:process.argv[2],draft:true,body:'BillWise '+process.argv[2]}))" "$CIRCLE_TAG" "$version")
+              curl -fsS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api" -d "$body" > /dev/null
+              echo "Created draft release $version for $CIRCLE_TAG"
+            fi
+      - run:
           name: Build, sign (when a certificate is set) and upload a draft release
           # Without CSC_LINK the installer is unsigned and Windows shows
           # "Windows protected your PC" on first install.
