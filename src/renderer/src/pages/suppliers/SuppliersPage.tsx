@@ -76,6 +76,8 @@ export function SuppliersPage(): JSX.Element {
             {
               title: t('Name'),
               dataIndex: 'name',
+              // Keeps names readable when longer (Sinhala) labels widen the other columns.
+              width: 220,
               render: (v, s) => (
                 <Space>
                   <Typography.Link onClick={() => navigate(`/suppliers/${s.id}`)}>
@@ -109,7 +111,7 @@ export function SuppliersPage(): JSX.Element {
                     key: 'actions',
                     width: 190,
                     render: (_: unknown, s: SupplierWithBalance) => (
-                      <Space>
+                      <Space wrap size={[8, 4]}>
                         <Button size="small" onClick={() => setEditing(s)}>
                           {t('Edit')}
                         </Button>

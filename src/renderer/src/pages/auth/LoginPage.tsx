@@ -3,6 +3,7 @@ import { App, Button, Card, Form, Input, Typography } from 'antd'
 import { useState } from 'react'
 import { api, errorMessage } from '../../api'
 import { useAuth } from '../../context/AuthContext'
+import { MadeBy } from '../../components/MadeBy'
 import { LanguageSwitch, t } from '../../i18n'
 
 export function LoginPage(): JSX.Element {
@@ -53,6 +54,9 @@ export function LoginPage(): JSX.Element {
           </Button>
         </Form>
       </Card>
+      <div className="auth-made-by">
+        <MadeBy />
+      </div>
     </div>
   )
 }

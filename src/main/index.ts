@@ -7,6 +7,7 @@ import { log } from './logger'
 import { runAutoBackup } from './services/backup'
 import { createMainWindow } from './window'
 import { tr } from './language'
+import { startUpdater } from './updater'
 
 // Keep data in %APPDATA%\BillWise regardless of how the package is named.
 // BILLWISE_DATA_DIR points the app at another folder, for support and for testing an
@@ -94,6 +95,7 @@ if (!app.requestSingleInstanceLock()) {
     }
     registerIpc()
     mainWindow = createMainWindow()
+    startUpdater()
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) mainWindow = createMainWindow()
     })

@@ -9,7 +9,7 @@
   },
   "private": true,
   "license": "UNLICENSED",
-  "homepage": "https://github.com/dilrukshax/BillWise",
+  "homepage": "https://github.com/0019-KDU/BillWise",
   "scripts": {
     "dev": "electron-vite dev",
     "start": "electron-vite preview",
@@ -18,7 +18,8 @@
     "typecheck:web": "tsc --noEmit -p tsconfig.web.json",
     "typecheck": "npm run typecheck:node && npm run typecheck:web",
     "format": "prettier --write .",
-    "dist:win": "npm run build && electron-builder --win --x64",
+    "dist:win": "npm run build && electron-builder --win --x64 --publish never",
+    "release:win": "npm run build && electron-builder --win --x64 --publish always",
     "dist:dir": "npm run build && electron-builder --dir",
     "demo:seed": "node scripts/build.mjs && electron out/scripts/seed.cjs",
     "e2e": "electron-vite build && node scripts/build.mjs && electron out/scripts/e2e.cjs",
@@ -29,6 +30,7 @@
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "better-sqlite3": "^13.2.0",
+    "electron-updater": "^6.8.11",
     "zod": "^3.25.76"
   },
   "devDependencies": {

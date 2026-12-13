@@ -193,6 +193,24 @@ export interface SystemApi {
   setLanguage(input: { language: Language }): Promise<void>
 }
 
+/** Where the automatic update is. `disabled` in development runs. */
+export interface UpdateStatus {
+  state: 'disabled' | 'idle' | 'checking' | 'none' | 'downloading' | 'ready' | 'error'
+  currentVersion: string
+  /** The new version, while it downloads or once it is ready. */
+  version?: string
+  percent?: number
+  message?: string
+}
+
+export interface UpdatesApi {
+  status(): Promise<UpdateStatus>
+  /** Look for a new version now (owner, from Settings). */
+  check(): Promise<UpdateStatus>
+  /** Close BillWise, install the downloaded update and start again. */
+  installNow(): Promise<void>
+}
+
 export interface BillWiseApi {
   auth: AuthApi
   users: UsersApi
@@ -210,4 +228,5 @@ export interface BillWiseApi {
   audit: AuditApi
   files: FilesApi
   system: SystemApi
+  updates: UpdatesApi
 }
