@@ -9,7 +9,7 @@
   },
   "private": true,
   "license": "UNLICENSED",
-  "homepage": "https://github.com/dilrukshax/BillWise",
+  "homepage": "https://github.com/0019-KDU/BillWise",
   "scripts": {
     "dev": "electron-vite dev",
     "start": "electron-vite preview",

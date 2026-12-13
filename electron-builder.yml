@@ -84,6 +84,6 @@ nsis:
 # Releases start as drafts: shops only receive an update after it is published by hand.
 publish:
   provider: github
-  owner: dilrukshax
+  owner: 0019-KDU
   repo: BillWise
   releaseType: draft

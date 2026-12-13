@@ -7,7 +7,7 @@ How BillWise is packaged, released and updated on customers' computers.
 ```
  developer                 CircleCI (Windows)        GitHub Releases            shop PC
  ─────────                 ──────────────────        ───────────────            ───────
- npm version patch  ──►    typecheck, unit, e2e,  ►  dilrukshax/BillWise  ──►   BillWise app
+ npm version patch  ──►    typecheck, unit, e2e,  ►  0019-KDU/BillWise    ──►   BillWise app
  git push + tag v1.0.1     build installer           Releases → v1.0.1          checks 20 s after
                                                      (draft)                    start, then every 4 h,
                                                      · BillWise-Setup.exe       downloads quietly,
@@ -15,7 +15,7 @@ How BillWise is packaged, released and updated on customers' computers.
                            you publish the draft  ►  · latest.yml               Restart now / Later"
 ```
 
-- **One public repo.** The code and the installers both live in `dilrukshax/BillWise`. Installers are attached to its **Releases**. Customers' apps read the public release files without any password or token.
+- **One public repo.** The code and the installers both live in `0019-KDU/BillWise`. Installers are attached to its **Releases**. Customers' apps read the public release files without any password or token.
 - **CI runs on CircleCI** (free plan, Windows machines), configured in `.circleci/config.yml`. It uploads to GitHub Releases with a GitHub token stored in CircleCI as `GH_TOKEN`. Hosting releases on GitHub is free and does not need GitHub Actions.
 - **If the repo is ever made private again,** updates stop reaching shops. The app would need a token built into every copy to read a private repo, which electron-builder advises against. Move the releases to a separate public repo first (change `repo:` under `publish` in `electron-builder.yml`).
 - **Updates are checked with `latest.yml`.** It lists the newest version and the installer's SHA-512 hash. The app refuses a download whose hash doesn't match, and never installs an older version.
@@ -74,7 +74,7 @@ The free plan gives 30,000 credits a month. A Windows machine uses about 40 cred
 ### Building by hand
 
 - `npm run dist:win` builds the installer into `dist\` and never uploads anything. Use it for testing or for sending an installer by USB.
-- `npm run release:win` builds and uploads the draft release, like CI. It needs `GH_TOKEN` set to a GitHub token that can write releases to `dilrukshax/BillWise`.
+- `npm run release:win` builds and uploads the draft release, like CI. It needs `GH_TOKEN` set to a GitHub token that can write releases to `0019-KDU/BillWise`.
 
 ## Customer installation
 
@@ -97,7 +97,7 @@ To remove the warning, buy a code-signing certificate. Never use a self-made or 
 
 | File | Role |
 |---|---|
-| `electron-builder.yml` | Installer settings and the `publish` target (`dilrukshax/BillWise`, draft) |
+| `electron-builder.yml` | Installer settings and the `publish` target (`0019-KDU/BillWise`, draft) |
 | `.circleci/config.yml` | CircleCI: tests on every push; build and draft release on `v*` tags |
 | `src/main/updater.ts` | Checks, downloads, installs on close or on "Restart now"; logs to the BillWise log |
 | `src/renderer/src/components/UpdateNotifier.tsx` | The "Update ready" message |
