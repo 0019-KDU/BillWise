@@ -21,6 +21,9 @@ How BillWise is packaged, released and updated on customers' computers.
 - **Updates are checked with `latest.yml`.** It lists the newest version and the installer's SHA-512 hash. The app refuses a download whose hash doesn't match, and never installs an older version.
 - **Downloads are small after the first one.** The `.blockmap` file lets the app download only the parts of the installer that changed.
 - **Nothing reaches shops until you say so.** CI creates the release as a **draft**. Shops only see it after you click **Publish**.
+- **One release job, built once.** A tag runs a single CircleCI job on one machine: it checks the tag matches `package.json` and is on `main`, runs the full tests, creates the draft with release notes, then builds and uploads the installer. Branch pushes run only the tests. The logic is in `scripts/ci/github-release.mjs`.
+- **Release notes are written for you** from the commit messages since the previous tag: `feat:` under *New*, `fix:` under *Fixes*. `ci:`, `chore:`, `docs:`, `test:`, `style:`, `build:` and `refactor:` commits are left out because they don't change the app. Edit the notes on the draft before publishing if you want. Preview them with `node scripts/ci/github-release.mjs notes`.
+- **"Source code (zip)" and "(tar.gz)"** appear on every GitHub release. GitHub adds them automatically for any tag and they cannot be turned off. Shops don't need them; the installer is the file to download. To hide them completely, releases would have to move to a separate repo that holds only installers.
 
 ## How the shop experiences an update
 
@@ -47,7 +50,7 @@ The owner can also click **Settings → About → Check for updates**.
 
 ### Free plan usage
 
-The free plan gives 30,000 credits a month. A Windows machine uses about 40 credits a minute, so roughly 750 build minutes a month. A normal push (tests) takes about 10 minutes; a release (tests, then build) about 20. That is about 40–70 pushes a month. If you run low, push less often or test locally with `npm test` first.
+The free plan gives 30,000 credits a month. A Windows machine uses about 40 credits a minute, so roughly 750 build minutes a month. A normal push (tests) takes about 4 minutes; a release about 9 minutes. That is well over 100 pushes a month. If you run low, push less often or test locally with `npm test` first.
 
 ## Releasing a new version
 
@@ -62,13 +65,13 @@ The free plan gives 30,000 credits a month. A Windows machine uses about 40 cred
    git push
    git push origin v1.0.1
    ```
-4. CircleCI runs the type check, unit tests and end-to-end test, then builds the installer and uploads it to a **draft** release in the repo's Releases. The build stops if the tag doesn't match the version in `package.json`. The installer files are also kept under the job's **Artifacts** tab.
+4. CircleCI checks the tag, runs the type check, unit tests and end-to-end test, creates the **draft** release named *BillWise x.y.z* with release notes, then builds the installer and uploads it. The build stops if the tag doesn't match the version in `package.json`. The installer files are also kept under the job's **Artifacts** tab.
 5. **Test the draft.** Download `BillWise-Setup-1.0.1.exe` from the draft and install it over the previous version on a test PC. Sign in and look at the main screens.
 6. **Publish.** In the repo → Releases → the draft → **Publish release**. Shops start receiving it within 4 hours, or when BillWise next starts.
 
 ### If a release is bad
 
-- **Before publishing:** delete the draft. Nobody received it.
+- **Before publishing:** delete the draft and the tag (`git push origin :refs/tags/v1.0.1` and `git tag -d v1.0.1`). Nobody received it.
 - **After publishing:** fix the problem and release a **higher** version (e.g. 1.0.2). BillWise never downgrades, so do not try to republish an older version. You can also mark the bad release as a pre-release or delete it so shops that haven't updated yet don't get it.
 
 ### Building by hand
@@ -98,7 +101,8 @@ To remove the warning, buy a code-signing certificate. Never use a self-made or 
 | File | Role |
 |---|---|
 | `electron-builder.yml` | Installer settings and the `publish` target (`0019-KDU/BillWise`, draft) |
-| `.circleci/config.yml` | CircleCI: tests on every push; build and draft release on `v*` tags |
+| `.circleci/config.yml` | CircleCI: `test` job on branch pushes; one `release` job on `vX.Y.Z` tags |
+| `scripts/ci/github-release.mjs` | Tag checks, release notes, creates the draft before upload |
 | `src/main/updater.ts` | Checks, downloads, installs on close or on "Restart now"; logs to the BillWise log |
 | `src/renderer/src/components/UpdateNotifier.tsx` | The "Update ready" message |
 | `src/renderer/src/pages/settings/SettingsPage.tsx` | Settings → About → Updates |

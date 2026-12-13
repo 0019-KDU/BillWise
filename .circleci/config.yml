@@ -1,9 +1,10 @@
 # BillWise CI/CD on CircleCI (free plan, Windows machines).
 #
-# Every push: type check, unit tests and the end-to-end test.
-# A version tag (v1.0.1, ...) also builds the Windows installer and uploads it as a
-# DRAFT release to this repo's GitHub Releases. Shops only receive the update after
-# the draft is checked and published by hand. See docs/release-process.md.
+# Branch pushes: one job, "test" (type check, unit tests, end-to-end test).
+# Version tags (v1.0.1, ...): one job, "release", on one machine: check the tag
+# (matches package.json, is on main), run the same tests, create the draft release
+# with release notes, build the installer once and upload it. Shops only receive the
+# update after the draft is checked and published by hand. See docs/release-process.md.
 #
 # Project environment variables (CircleCI > Project Settings > Environment Variables):
 #   GH_TOKEN          required for releases: GitHub token with Contents read/write on
@@ -21,6 +22,20 @@ executors:
     resource_class: windows.medium
 
 commands:
+  tests:
+    description: Type check, unit tests and end-to-end test
+    steps:
+      - run:
+          name: Type check
+          command: npm run typecheck
+      - run:
+          name: Unit tests
+          command: npm run test:unit
+      - run:
+          name: End-to-end test
+          # Builds the app, then runs every check against a scratch database.
+          command: npm run e2e
+
   setup:
     description: Check out, select Node 22 and install dependencies
     steps:
@@ -47,58 +62,25 @@ commands:
             - ~/AppData/Local/electron-builder/Cache
 
 jobs:
-  check:
+  test:
     executor: windows
     steps:
       - setup
-      - run:
-          name: Type check
-          command: npm run typecheck
-      - run:
-          name: Unit tests
-          command: npm run test:unit
-      - run:
-          name: End-to-end test
-          # Builds the app, then runs every check against a scratch database.
-          command: npm run e2e
+      - tests
 
   release:
     executor: windows
     steps:
       - setup
       - run:
-          name: Tag must match the version in package.json
-          command: |
-            version=$(node -p "require('./package.json').version")
-            if [ "$CIRCLE_TAG" != "v$version" ]; then
-              echo "Tag $CIRCLE_TAG does not match package.json version $version"
-              exit 1
-            fi
+          name: Check the tag (matches package.json, is on main)
+          command: node scripts/ci/github-release.mjs check
+      - tests
       - run:
-          name: GitHub token is set
-          command: |
-            if [ -z "$GH_TOKEN" ]; then
-              echo "Add the GH_TOKEN environment variable in CircleCI project settings (see docs/release-process.md)"
-              exit 1
-            fi
+          name: Create the draft release with release notes
+          command: node scripts/ci/github-release.mjs draft
       - run:
-          name: Create the draft release (one release for all files)
-          # electron-builder uploads files in parallel; if no release exists yet, each
-          # upload can create its own draft. Creating it first avoids duplicate drafts.
-          command: |
-            version=$(node -p "require('./package.json').version")
-            api="https://api.github.com/repos/0019-KDU/BillWise/releases"
-            existing=$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api?per_page=100" \
-              | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const r=JSON.parse(d).find(x=>x.tag_name===process.argv[1]);console.log(r?r.id:'')})" "$CIRCLE_TAG")
-            if [ -n "$existing" ]; then
-              echo "Release for $CIRCLE_TAG already exists (id $existing); uploading into it"
-            else
-              body=$(node -e "console.log(JSON.stringify({tag_name:process.argv[1],name:process.argv[2],draft:true,body:'BillWise '+process.argv[2]}))" "$CIRCLE_TAG" "$version")
-              curl -fsS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api" -d "$body" > /dev/null
-              echo "Created draft release $version for $CIRCLE_TAG"
-            fi
-      - run:
-          name: Build, sign (when a certificate is set) and upload a draft release
+          name: Build the installer and upload it to the draft
           # Without CSC_LINK the installer is unsigned and Windows shows
           # "Windows protected your PC" on first install.
           command: npm run release:win
@@ -112,17 +94,16 @@ jobs:
           destination: installer
 
 workflows:
-  build:
+  # Every branch push. Tags are excluded: the release job runs the same tests itself.
+  test:
     jobs:
-      - check:
-          filters:
-            tags:
-              only: /^v.*/
+      - test
+
+  release:
+    jobs:
       - release:
-          requires:
-            - check
           filters:
             tags:
-              only: /^v.*/
+              only: /^v\d+\.\d+\.\d+$/
             branches:
               ignore: /.*/
